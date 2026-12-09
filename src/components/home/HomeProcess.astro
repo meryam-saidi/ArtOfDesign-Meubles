@@ -1,0 +1,153 @@
+---
+/**
+ * HomeProcess.astro — "Avant la lumière, il y a une idée."
+ * The section is pinned (it stays on screen while we scroll). Two phases:
+ *  1) the void: only the sentence, alone in the dark;
+ *  2) the sentence leaves, the "On …" steps arrive. At each step the circle of
+ *     light gets bigger, until the last step reveals the whole kitchen.
+ *     → visually: from the idea (darkness) to the realisation (light).
+ */
+import '../../styles/home/home-process.css';
+
+const image = '/images/autres/kitchen_categorie.jpg';
+const steps = ['écoute vos envies.', 'dessine chaque détail.', 'fabrique sur mesure.', 'assemble et on livre.'];
+---
+
+<section id="processus" class="hp" aria-label="Notre processus">
+  <div class="hp-stage">
+    <!-- Same photo twice: grey and almost black (the idea) / full colour (the realisation) -->
+    <div class="hp-layer hp-idea"><img src={image} alt="" /></div>
+    <div class="hp-layer hp-real"><img src={image} alt="Une cuisine Art of Design réalisée" /></div>
+    <div class="hp-shade"></div>
+
+    <!-- Phase 1: the sentence, centred in the void -->
+    <div class="hp-intro">
+      <p class="hv-label">Notre processus</p>
+      <h2>Avant la lumière,<br /><em>il y a une idée.</em></h2>
+    </div>
+
+    <!-- Phase 2: the steps, with the "On" that walks down -->
+    <div class="hp-steps">
+      <div class="hp-grid">
+        <div class="hp-on-col"><span class="hp-on">On</span></div>
+        <div class="hp-lines">
+          {steps.map((s, i) => <p class={i === 0 ? 'is-on' : ''}>{s}</p>)}
+        </div>
+      </div>
+    </div>
+
+    <p class="hp-hint">Promenez la lumière</p>
+    <div class="hp-cursor" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.querySelector<HTMLElement>('.hp-stage')!;
+  const real = document.querySelector<HTMLElement>('.hp-real')!;
+  const cursor = document.querySelector<HTMLElement>('.hp-cursor')!;
+  const on = document.querySelector<HTMLElement>('.hp-on')!;
+  const lines = [...document.querySelectorAll<HTMLElement>('.hp-lines p')];
+
+  // Where phase 2 starts, in % of the pinned scroll (0 → 1)
+  const PHASE2 = 0.22;
+
+  /* ---------- The light: position + radius, smoothed every frame ---------- */
+  // x / y in % of the stage, r in px. "t" values = targets, the others follow them softly.
+  const light = { x: 0.65, y: 0.5, tx: 0.65, ty: 0.5, r: 0, tr: 0 };
+  let progress = 0;      // how far we are in the pinned section
+  let active = false;    // is the section on screen?
+  let lastPointer = 0;
+
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    light.tx = (e.clientX - r.left) / r.width;
+    light.ty = (e.clientY - r.top) / r.height;
+    lastPointer = performance.now();
+    cursor.style.transform = `translate(${e.clientX - r.left}px, ${e.clientY - r.top}px)`;
+  });
+
+  // Which step are we on? (-1 = still in phase 1)
+  const stepIndex = () =>
+    progress < PHASE2 ? -1 : Math.min(lines.length - 1, Math.floor(((progress - PHASE2) / (1 - PHASE2)) * lines.length * 0.999));
+
+  gsap.ticker.add(() => {
+    const now = performance.now();
+    const small = Math.min(window.innerWidth, window.innerHeight);
+    const full = Math.hypot(window.innerWidth, window.innerHeight); // the screen's diagonal = covers everything
+    const radii = [small * 0.16, small * 0.28, small * 0.45, full];
+    const step = stepIndex();
+
+    light.tr = active && step >= 0 ? radii[step] : 0;
+
+    if (step === lines.length - 1) { light.tx = 0.6; light.ty = 0.5; }   // centre the final reveal
+    else if (now - lastPointer > 2500) {                                 // no mouse → the light wanders
+      const t = now / 1000;
+      light.tx = 0.66 + Math.sin(t * 0.45) * 0.2;
+      light.ty = 0.5 + Math.sin(t * 0.7 + 1) * 0.22;
+    }
+
+    // "lerp": every frame we cover only a small part of the distance → soft, heavy movement
+    light.x += (light.tx - light.x) * 0.07;
+    light.y += (light.ty - light.y) * 0.07;
+    light.r += (light.tr - light.r) * 0.06;
+
+    // The CSS mask reads these 3 variables (see home-process.css)
+    real.style.setProperty('--x', (light.x * 100).toFixed(2) + '%');
+    real.style.setProperty('--y', (light.y * 100).toFixed(2) + '%');
+    real.style.setProperty('--r', light.r.toFixed(1) + 'px');
+  });
+
+  /* ---------- The pinned timeline ---------- */
+  const lineY = (i: number) => lines[i].offsetTop; // top of each line inside the grid
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: '.hp',
+      start: 'top top',
+      end: () => '+=' + window.innerHeight * 3,
+      pin: '.hp-stage',
+      // "transform" pin: the pinned stage stays inside #hhPage,
+      // so it moves correctly when the diagonal menu pushes the page
+      pinType: 'transform',
+      scrub: reduce ? true : 1,
+      invalidateOnRefresh: true,
+      onToggle: (self) => { active = self.isActive || self.progress > 0.99; },
+      onUpdate: (self) => {
+        progress = self.progress;
+        const s = stepIndex();
+        lines.forEach((p, i) => p.classList.toggle('is-on', i === Math.max(0, s)));
+      },
+    },
+  });
+
+  // The timeline is 10 units long: units map to the scroll (0 → 10 = 0% → 100%).
+  // Phase 1 (0 → 2.2): the sentence stays alone in the void, then leaves.
+  tl.to('.hp-intro', { autoAlpha: 0, y: -50, duration: 0.8, ease: 'power2.in' }, 1.4)
+    // Phase 2 starts: the steps appear
+    .fromTo('.hp-steps', { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 2.2)
+    .fromTo('.hp-hint', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 2.4);
+
+  // The "On" walks down, one line per step (each step ≈ 1.95 units)
+  const stepLen = (10 - 2.2) / lines.length;
+  for (let i = 1; i < lines.length; i++) {
+    tl.to(on, { y: () => lineY(i), duration: 0.6, ease: 'power2.inOut' }, 2.2 + stepLen * i - 0.3);
+  }
+  tl.to({}, { duration: 0.01 }, 10); // makes sure the timeline is exactly 10 units long
+
+  // The sentence also appears softly when we arrive
+  if (!reduce) {
+    gsap.from('.hp-intro > *', {
+      y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', stagger: 0.15,
+      scrollTrigger: { trigger: '.hp', start: 'top 60%' },
+    });
+  }
+
+  if (window.matchMedia('(hover: none)').matches) {
+    document.querySelector('.hp-hint')!.textContent = 'Défilez : la lumière grandit';
+  }
+</script>

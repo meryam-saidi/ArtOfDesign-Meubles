@@ -1,0 +1,122 @@
+---
+/**
+ * HomeFooter.astro — "ART OF DESIGN" in big letters at the top of the footer.
+ * While we scroll to the bottom, the A, the O and the I stretch DOWN, and the
+ * link columns sit in the spaces between them.
+ */
+import '../../styles/home/home-footer.css';
+
+const word = 'ART OF DESIGN';
+// The letters that stretch. Each one appears only once in the word.
+const STRETCH = ['A', 'O', 'I'];
+---
+
+<footer class="hf" aria-label="Pied de page">
+  <div class="hf-stage">
+    <p class="hf-word" aria-label="Art of Design">
+      {word.split('').map((c) =>
+        c === ' '
+          ? <span class="hf-sp"></span>
+          : <span class:list={['hf-l', { 'hf-stretch': STRETCH.includes(c) }]} data-c={c} aria-hidden="true">{c}</span>
+      )}
+    </p>
+
+    <!-- data-from / data-to = the letters each column sits under -->
+    <div class="hf-cols">
+      <div class="hf-col" data-from="R" data-to="T">
+        <h3>Univers</h3>
+        <a href="/cuisines">Cuisines</a>
+        <a href="/dressing">Dressings</a>
+        <a href="/meubles">Kits</a>
+      </div>
+      <div class="hf-col" data-from="F" data-to="S">
+        <h3>Maison</h3>
+        <a href="/projets">Réalisations</a>
+        <a href="/cuisines-infos">Guide</a>
+        <a href="/contact">Contact</a>
+        <a href="tel:+21652205530">+216 52 205 530</a>
+      </div>
+      <div class="hf-col" data-from="G" data-to="N">
+        <h3>Suivez-nous</h3>
+        <a href="https://www.instagram.com/art_of_design_meubles" target="_blank" rel="noopener noreferrer">Instagram</a>
+        <a href="https://www.facebook.com/ArtofDesignMeuble" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://www.tiktok.com/@art.ofdesign.meuble" target="_blank" rel="noopener noreferrer">TikTok</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hf-bottom">
+    <span>© 2026 Art Of Design Meubles. Tous droits réservés.</span>
+    <span>Tunis, Tunisie</span>
+  </div>
+</footer>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const stage = document.querySelector<HTMLElement>('.hf-stage')!;
+  const word = document.querySelector<HTMLElement>('.hf-word')!;
+  const colsBox = document.querySelector<HTMLElement>('.hf-cols')!;
+  const cols = [...document.querySelectorAll<HTMLElement>('.hf-col')];
+  const letters = [...document.querySelectorAll<HTMLElement>('.hf-l')];
+  const stretchers = letters.filter((l) => l.classList.contains('hf-stretch'));
+  const letter = (c: string) => letters.find((l) => l.dataset.c === c)!;
+  const wide = () => window.innerWidth >= 900;
+
+  /* ---------- Layout: measured in JS because it depends on the letters' real positions ----------
+     Each column starts under its "from" letter and ends under its "to" letter.
+     Then we compute how much the stretching letters must grow to reach the
+     bottom of the links (scaleY = total height / letter height). */
+  let stretchScale = 2;
+  function layout() {
+    if (!wide()) {                       // phones: simple stacked layout (CSS does it)
+      stage.style.height = '';
+      cols.forEach((c) => { c.style.left = ''; c.style.width = ''; });
+      return;
+    }
+    const base = stage.getBoundingClientRect();
+    const wordH = word.offsetHeight;
+    const gap = 36;
+    colsBox.style.top = wordH + gap + 'px';
+    let colsH = 0;
+    cols.forEach((col) => {
+      const a = letter(col.dataset.from!).getBoundingClientRect();
+      const b = letter(col.dataset.to!).getBoundingClientRect();
+      col.style.left = a.left - base.left + 'px';
+      col.style.width = b.right - a.left + 'px';
+      colsH = Math.max(colsH, col.offsetHeight);
+    });
+    const total = wordH + gap + colsH + 10;
+    stage.style.height = total + 'px';
+    stretchScale = total / wordH;
+  }
+  layout();
+
+  /* ---------- Scroll: the 3 letters stretch down ---------- */
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    gsap.fromTo(stretchers, { scaleY: 1 }, {
+      scaleY: () => stretchScale,   // a function → recomputed after a resize
+      ease: 'none',
+      stagger: 0.06,
+      scrollTrigger: { trigger: '.hf', start: 'top 85%', end: 'bottom bottom', scrub: reduce ? true : 1, invalidateOnRefresh: true },
+    });
+    gsap.from(cols, {
+      opacity: 0, y: 30, stagger: 0.1, duration: 1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.hf', start: 'top 60%' },
+    });
+  });
+
+  /* ---------- Hover: the other letters breathe, like an elastic ---------- */
+  letters.filter((l) => !l.classList.contains('hf-stretch')).forEach((l) => {
+    l.addEventListener('mouseenter', () => gsap.to(l, { scaleY: 1.25, duration: 0.5, ease: 'power3.out' }));
+    l.addEventListener('mouseleave', () => gsap.to(l, { scaleY: 1, duration: 1, ease: 'elastic.out(1, 0.35)' }));
+  });
+
+  window.addEventListener('resize', layout);
+  // the big font changes the letters' widths once it's loaded → measure again
+  document.fonts?.ready.then(() => { layout(); ScrollTrigger.refresh(); });
+</script>

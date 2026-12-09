@@ -1,0 +1,77 @@
+/* ==========================================================================
+   home-contact.css — contact section of the redesign (oxblood)
+   ========================================================================== */
+
+.hc {
+  background: var(--hv-oxblood);
+  color: var(--hv-ivory);
+  padding: clamp(100px, 15vh, 160px) clamp(20px, 6vw, 96px);
+}
+.hc .hv-label { color: var(--hv-gold-hi); }
+.hc-title { margin: 0; max-width: 15ch; font: 300 clamp(40px, 5.6vw, 88px)/1.02 var(--hv-serif); }
+.hc-title em { font-style: italic; color: var(--hv-gold-hi); }
+.hc-intro { margin: 22px 0 0; max-width: 52ch; font-size: 15px; line-height: 1.75; color: #e8d9d5; }
+
+.hc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 80px);
+  margin-top: clamp(40px, 7vh, 70px);
+}
+
+/* ---------- Form: two columns, thin underlined fields ---------- */
+.hc-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px 24px; align-content: start; }
+.hc-full { grid-column: 1 / -1; }
+.hc-field label {
+  display: block;
+  margin-bottom: 10px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-gold-hi);
+}
+.hc-field input,
+.hc-field select,
+.hc-field textarea {
+  width: 100%;
+  padding: 10px 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(239, 232, 218, .35);
+  border-radius: 0;
+  color: var(--hv-ivory);
+  font: 300 16px/1.4 var(--hv-sans);   /* 16px: iPhones don't zoom on focus */
+}
+.hc-field select option { color: #111; }
+.hc-field textarea { min-height: 110px; resize: vertical; }
+.hc-field textarea::placeholder { color: rgba(239, 232, 218, .45); }
+.hc-field input:focus,
+.hc-field select:focus,
+.hc-field textarea:focus { outline: none; border-bottom-color: var(--hv-gold); }
+.hc-err { min-height: 1em; margin: 6px 0 0; font-size: 12px; color: #ffd2c4; }
+
+.hc .hc-send { background: var(--hv-void); }
+.hc .hc-send:disabled { opacity: .6; }
+.hc-status { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--hv-gold-hi); }
+.hc-status.is-err { color: #ffd2c4; }
+
+/* ---------- Side: info + map ---------- */
+.hc-side { display: flex; flex-direction: column; gap: 28px; }
+.hc-info strong {
+  display: block;
+  margin-bottom: 8px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-gold-hi);
+}
+.hc-info p { margin: 0; font-size: 15px; line-height: 1.9; color: #e8d9d5; }
+.hc-info a { color: inherit; text-decoration: none; }
+.hc-info a:hover { color: #fff; }
+.hc-map { flex: 1; min-height: 260px; border: 1px solid rgba(193, 168, 112, .35); overflow: hidden; }
+/* The map is darkened a little so it fits the oxblood section */
+.hc-map iframe { width: 100%; height: 100%; min-height: 260px; border: 0; display: block; filter: grayscale(.6) contrast(1.05) brightness(.9); }
+
+@media (max-width: 799px) {
+  .hc-grid, .hc-form { grid-template-columns: minmax(0, 1fr); }
+}

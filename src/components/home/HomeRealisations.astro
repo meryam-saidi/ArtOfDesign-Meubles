@@ -1,0 +1,180 @@
+---
+/**
+ * HomeRealisations.astro — a few villas on a stylised coastline.
+ * The coast draws itself with the scroll; each villa lights up when the line
+ * reaches it, and its photo appears next to it.
+ *
+ * To change the villas: edit the "villas" list below.
+ *   at = [latitude, longitude] of the city (approximate is fine).
+ */
+import '../../styles/home/home-realisations.css';
+
+const villas = [
+  { name: 'Villa Marsa',    kind: 'Cuisine',  desc: 'Cuisine sur mesure, bois et marbre',  at: [36.88, 10.33], image: '/images/Projets/Villa Wassila/01 cuisine Reel1.jpg' },
+  { name: 'Villa Slimen',   kind: 'Cuisine',  desc: 'Cuisine ouverte sur le séjour',        at: [36.70, 10.49], image: '/images/Projets/Maison Ranim/01 cuisine Reel1.jpg' },
+  { name: 'Villa Hammamet', kind: 'Cuisine',  desc: 'Cuisine lumineuse, finitions claires', at: [36.40, 10.61], image: '/images/Projets/Cuisine Hammamet/01 Cuisine Reel1.jpg' },
+  { name: 'Villa Sousse',   kind: 'Îlot',     desc: 'Îlot central, pièce maîtresse',        at: [35.83, 10.64], image: '/images/Projets/Ilot Centrale/01 Ilot Reel1.jpeg' },
+];
+// Spaces and accents in file names must be encoded to be valid URLs
+const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.image) })));
+---
+
+<section id="realisations" class="hr" aria-label="Nos réalisations">
+  <div class="hr-head">
+    <div>
+      <p class="hv-label">Nos réalisations</p>
+      <h2 class="hr-title">Chaque villa raconte <em>une histoire.</em></h2>
+    </div>
+    <a class="hv-link hr-all" href="/projets">Voir tous les projets</a>
+  </div>
+
+  <div class="hr-grid">
+    <div class="hr-map">
+      <svg class="hr-svg" viewBox="0 0 400 500" aria-hidden="true"></svg>
+      <div class="hr-preview"><img src="" alt="" /></div>
+    </div>
+    <ul class="hr-list">
+      {villas.map((v, i) => (
+        <li data-i={i}>
+          <button type="button">
+            <span class="hr-kind">{v.kind}</span>
+            <span><span class="hr-name">{v.name}</span><span class="hr-desc">{v.desc}</span></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <!-- the data, passed from the server part (above) to the browser script (below) -->
+  <script type="application/json" id="hrData" set:html={villasJson}></script>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  type Villa = { name: string; kind: string; desc: string; at: [number, number]; image: string };
+  const villas: Villa[] = JSON.parse(document.getElementById('hrData')!.textContent || '[]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 1. The coastline ---------- */
+  // Approximate coast points (latitude, longitude), from Gammarth down past Sousse.
+  // It's stylised on purpose, and it fades at both ends so it never "stops" visibly.
+  const COAST: [number, number][] = [
+    [37.02, 10.22], [36.94, 10.28], [36.88, 10.33], [36.84, 10.31], [36.77, 10.28], [36.73, 10.35], [36.71, 10.42],
+    [36.72, 10.50], [36.82, 10.58], [36.95, 10.80], [37.05, 11.02], [37.07, 11.05], [36.97, 11.10],
+    [36.85, 11.11], [36.72, 10.98], [36.56, 10.86], [36.45, 10.74], [36.40, 10.61], [36.33, 10.53],
+    [36.20, 10.49], [36.05, 10.51], [35.95, 10.56], [35.83, 10.64], [35.74, 10.76], [35.66, 10.86],
+  ];
+
+  // Projection: we squeeze latitude/longitude into our 400 x 500 drawing box
+  const LON0 = 10.05, LON1 = 11.3, LAT0 = 35.6, LAT1 = 37.1;
+  const px = (lon: number) => 40 + ((lon - LON0) / (LON1 - LON0)) * 320;
+  const py = (lat: number) => 20 + ((LAT1 - lat) / (LAT1 - LAT0)) * 460;
+
+  // Catmull-Rom → Bézier: turns a list of points into one soft, flowing curve
+  function smoothPath(pts: [number, number][]) {
+    let d = `M${pts[0][0]},${pts[0][1]}`;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    return d;
+  }
+
+  const d = smoothPath(COAST.map(([la, lo]) => [px(lo), py(la)]));
+  const svg = document.querySelector<SVGSVGElement>('.hr-svg')!;
+
+  // A vertical gradient on the line: transparent at both ends, oxblood in the middle
+  let html = `<defs><linearGradient id="hrFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="500">
+    <stop offset="0" stop-color="#5a1a22" stop-opacity="0"/><stop offset=".12" stop-color="#5a1a22"/>
+    <stop offset=".86" stop-color="#5a1a22"/><stop offset="1" stop-color="#5a1a22" stop-opacity="0"/></linearGradient></defs>`;
+  html += `<path class="hr-echo" d="${d}" transform="translate(12,8)"/><path class="hr-coast" d="${d}" stroke="url(#hrFade)"/>`;
+  villas.forEach((v, i) => {
+    html += `<g class="hr-dot" data-i="${i}" transform="translate(${px(v.at[1])},${py(v.at[0])})">
+      <circle class="hr-halo" r="6"/><circle class="hr-core" r="3.8"/>
+      <text class="hr-city" x="-14" y="4" text-anchor="end"></text></g>`;
+  });
+  svg.innerHTML = html;
+  // names go in with textContent (safe: never interpreted as HTML)
+  svg.querySelectorAll('.hr-city').forEach((t, i) => (t.textContent = villas[i].name));
+
+  /* ---------- 2. Active villa: dot + list row + photo preview ---------- */
+  const dots = [...svg.querySelectorAll<SVGGElement>('.hr-dot')];
+  const rows = [...document.querySelectorAll<HTMLLIElement>('.hr-list li')];
+  const preview = document.querySelector<HTMLElement>('.hr-preview')!;
+  const previewImg = preview.querySelector('img')!;
+  let active = -1;
+
+  function setActive(i: number) {
+    if (i === active) return;
+    active = i;
+    dots.forEach((el, k) => el.classList.toggle('is-active', k === i));
+    rows.forEach((el, k) => el.classList.toggle('is-active', k === i));
+    if (i < 0) { preview.classList.remove('is-shown'); return; }
+    const v = villas[i];
+    preview.style.left = (px(v.at[1]) / 400) * 100 + '%';  // the drawing is 400 x 500
+    preview.style.top = (py(v.at[0]) / 500) * 100 + '%';
+    previewImg.src = v.image;
+    previewImg.alt = v.name;
+    preview.classList.add('is-shown');
+  }
+  dots.forEach((el, i) => el.addEventListener('mouseenter', () => setActive(i)));
+  rows.forEach((el, i) => {
+    el.addEventListener('mouseenter', () => setActive(i));
+    el.querySelector('button')!.addEventListener('click', () => setActive(i));
+  });
+
+  /* ---------- 3. Draw the coast with the scroll ----------
+     Trick: a dashed line where ONE dash is as long as the whole path.
+     Moving that dash (stroke-dashoffset) from "full length" to 0 makes
+     the line look like it's being drawn. */
+  const coast = svg.querySelector<SVGPathElement>('.hr-coast')!;
+  const L = coast.getTotalLength();
+  coast.style.strokeDasharray = `${L}`;
+  coast.style.strokeDashoffset = `${L}`;
+  gsap.set(dots, { opacity: 0, scale: 0, transformOrigin: 'center' });
+
+  // For each villa: at which fraction (0 → 1) of the line is it?
+  const dotAt = villas.map((v) => {
+    let best = 0, bestD = Infinity;
+    for (let s = 0; s <= 200; s++) {
+      const pt = coast.getPointAtLength((L * s) / 200);
+      const dd = (pt.x - px(v.at[1])) ** 2 + (pt.y - py(v.at[0])) ** 2;
+      if (dd < bestD) { bestD = dd; best = s / 200; }
+    }
+    return best;
+  });
+
+  const shown = new Set<number>();
+  ScrollTrigger.create({
+    trigger: '.hr-grid',
+    start: 'top 75%',
+    end: 'bottom 55%',
+    scrub: reduce ? true : 1,
+    onUpdate: (self) => {
+      coast.style.strokeDashoffset = `${L * (1 - self.progress)}`;
+      let last = -1;
+      dotAt.forEach((f, i) => {
+        if (self.progress >= f - 0.01) {
+          last = i;
+          if (!shown.has(i)) { shown.add(i); gsap.to(dots[i], { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(3)' }); }
+        } else if (shown.has(i)) {
+          shown.delete(i);
+          gsap.to(dots[i], { opacity: 0, scale: 0, duration: 0.3 });
+        }
+      });
+      setActive(last);
+    },
+  });
+
+  if (!reduce) {
+    gsap.from('.hr-head > *', {
+      y: 40, opacity: 0, stagger: 0.12, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.hr', start: 'top 70%' },
+    });
+  }
+</script>

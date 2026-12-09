@@ -1,0 +1,190 @@
+---
+/**
+ * HomeHeader.astro — header of the redesign:
+ *  - an empty "slot" top-left = where the logo lives once we scrolled;
+ *  - the logo itself (fixed), which can start big somewhere else on the page
+ *    (see HomeHero: the element with [data-logo-anchor]) and travel to the slot;
+ *  - the "Menu" button and the full-screen DIAGONAL menu.
+ */
+import LogoAD from './LogoAD.astro';
+import '../../styles/home/home-header.css';
+
+const links = [
+  { small: 'Accueil', label: 'Art of Design', href: '/v2' },
+  { small: 'Univers', label: 'Cuisines', href: '/cuisines' },
+  { small: 'Univers', label: 'Dressings', href: '/dressing' },
+  { small: 'Univers', label: 'Kits', href: '/meubles' },
+  { small: 'Projets', label: 'Réalisations', href: '/projets' },
+  { small: 'Parlons-en', label: 'Contact', href: '/contact' },
+];
+---
+
+<header class="hh-header">
+  <!-- Empty box: it only marks the logo's final place and size -->
+  <div id="hhLogoSlot" class="hh-logo-slot" aria-hidden="true"></div>
+
+  <button id="hhMenuBtn" class="hh-menu-btn" aria-expanded="false" aria-controls="hhMenu">
+    <span id="hhMenuLabel">Menu</span>
+    <span class="hh-bars" aria-hidden="true"></span>
+  </button>
+</header>
+
+<a id="hhLogo" class="hh-logo" href="/v2" aria-label="Art of Design — accueil">
+  <LogoAD />
+</a>
+
+<div id="hhMenu" class="hh-menu" aria-hidden="true">
+  <nav class="hh-menu-nav" aria-label="Menu principal">
+    {links.map((l) => (
+      <a href={l.href}><small>{l.small}</small>{l.label}</a>
+    ))}
+  </nav>
+  <div class="hh-menu-side">
+    <strong>Showroom</strong>
+    <p>Tunis, Tunisie<br />Lun – Sam, 9h – 18h</p>
+    <strong>Contact</strong>
+    <p><a href="tel:+21652205530">+216 52 205 530</a><br /><a href="mailto:contact@artofdesign.tn">contact@artofdesign.tn</a></p>
+    <strong>Suivez-nous</strong>
+    <p class="hh-socials">
+      <a href="https://www.instagram.com/art_of_design_meubles" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://www.facebook.com/ArtofDesignMeuble" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <a href="https://www.tiktok.com/@art.ofdesign.meuble" target="_blank" rel="noopener noreferrer">TikTok</a>
+    </p>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const logo = document.getElementById('hhLogo')!;
+  const slot = document.getElementById('hhLogoSlot')!;
+  const page = document.getElementById('hhPage');
+  const lenis = () => (window as any).__lenis;
+
+  /* ======================================================================
+     1. THE LOGO
+     The logo is "position: fixed". Its resting place (left/top/size) is the slot.
+     Everything else is done with a transform FROM that resting place:
+     x / y = how far we move it, scale = how much bigger we make it.
+     ====================================================================== */
+  function placeInSlot() {
+    const r = slot.getBoundingClientRect();
+    gsap.set(logo, { left: r.left, top: r.top, width: r.width, height: r.height });
+  }
+  placeInSlot();
+
+  // Is there a "big logo" place on this page? (only the home has one)
+  const anchor = document.querySelector<HTMLElement>('[data-logo-anchor]');
+  let logoProgress = 1; // 0 = big in the hero, 1 = small in the slot (pages without anchor: always 1)
+
+  if (anchor) {
+    logoProgress = 0;
+
+    // The anchor sits at the bottom-left of the hero, so it scrolls WITH the page.
+    // Its bottom edge is "the line" the logo must stay glued to.
+    // We remember where that line is when the page is at the very top (scroll 0).
+    let lineAtTop = 0;
+    const measure = () => {
+      lineAtTop = anchor.getBoundingClientRect().bottom + window.scrollY;
+    };
+    measure();
+
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+    const easeSize = gsap.parseEase('power1.inOut'); // softer change of size / x
+
+    // Every frame (GSAP's ticker), we place the logo by hand.
+    // No tween and no "scrub" delay here on purpose: the logo must never lag
+    // behind the line, otherwise it drifts away from the hero.
+    const placeLogo = () => {
+      const a = anchor.getBoundingClientRect();   // where the anchor is NOW on screen
+      const s = slot.getBoundingClientRect();     // where the slot is (fixed)
+      const line = a.bottom;                      // the hero's bottom line, on screen
+
+      // progress: how far the line has travelled from its start to the slot's bottom
+      const p = gsap.utils.clamp(0, 1, (lineAtTop - line) / (lineAtTop - s.bottom));
+      logoProgress = p;
+      const e = easeSize(p);
+
+      const width = lerp(a.width, s.width, e);    // big → small
+      const scale = width / s.width;              // the logo element IS slot-sized, so we scale it
+      const height = s.height * scale;
+      const left = lerp(a.left, s.left, e);
+
+      // While the line is still below the slot, the logo's bottom = the line.
+      // Once p = 1, the line has passed the slot: the logo stays in the slot.
+      const bottom = p < 1 ? line : s.bottom;
+
+      gsap.set(logo, { x: left - s.left, y: bottom - height - s.top, scale });
+    };
+
+    placeLogo();
+    gsap.ticker.add(placeLogo);
+    window.addEventListener('resize', () => { measure(); placeLogo(); });
+
+    // First seconds on the page (time-based, not scroll): the monogram rises,
+    // then the texts of the logo fade in.
+    if (!reduce) {
+      gsap.from(logo.querySelectorAll('.hh-lg-mono'), { opacity: 0, y: 500, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
+      gsap.from(logo.querySelectorAll('.hh-lg-txt'), { opacity: 0, duration: 1.2, ease: 'power2.out', stagger: 0.03, delay: 0.7 });
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    placeInSlot();
+    ScrollTrigger.refresh();
+  });
+
+  /* ======================================================================
+     2. THE DIAGONAL MENU
+     Opening: the page slides down-right on a diagonal, and the menu is
+     revealed by a diagonal edge sweeping from the top-left corner.
+     clip-path: polygon(A, B, C) = we only show the triangle A-B-C.
+     Closed: the 3 points are on the corner (nothing visible).
+     Open: B runs far along the top edge, C far down the left edge →
+     the diagonal B-C sweeps across the whole screen.
+     ====================================================================== */
+  const menu = document.getElementById('hhMenu')!;
+  const btn = document.getElementById('hhMenuBtn')!;
+  const label = document.getElementById('hhMenuLabel')!;
+
+  const menuTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.inOut' } })
+    .set(menu, { visibility: 'visible' })
+    .to(menu, { clipPath: 'polygon(0% 0%, 220% 0%, 0% 220%)', duration: 1.1 }, 0.05)
+    .from('.hh-menu-nav a', { y: 60, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, 0.45)
+    .from('.hh-menu-side', { opacity: 0, duration: 0.6 }, 0.7);
+  if (page) menuTl.to(page, { x: '14vw', y: '70vh', rotate: -6, opacity: 0.35, duration: 1.1 }, 0);
+
+  const isOpen = () => document.body.classList.contains('hh-menu-open');
+
+  function openMenu() {
+    document.body.classList.add('hh-menu-open');
+    btn.setAttribute('aria-expanded', 'true');
+    menu.setAttribute('aria-hidden', 'false');
+    label.textContent = 'Fermer';
+    lenis()?.stop();
+    // if the logo is still big (top of the home), we hide it behind the menu
+    if (logoProgress < 0.95) gsap.to(logo, { autoAlpha: 0, duration: 0.4 });
+    menuTl.timeScale(1).play();
+    setTimeout(() => menu.querySelector('a')?.focus({ preventScroll: true }), 500);
+  }
+
+  function closeMenu() {
+    document.body.classList.remove('hh-menu-open');
+    btn.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-hidden', 'true');
+    label.textContent = 'Menu';
+    menuTl.timeScale(1.4).reverse();   // same animation, backwards and a bit faster
+    gsap.to(logo, { autoAlpha: 1, duration: 0.6, delay: 0.5 });
+    lenis()?.start();
+  }
+
+  btn.addEventListener('click', () => (isOpen() ? closeMenu() : openMenu()));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && isOpen()) { closeMenu(); btn.focus(); }
+  });
+  // Clicking a link inside the menu closes it first
+  menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (isOpen()) closeMenu(); }));
+</script>

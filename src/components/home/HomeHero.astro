@@ -1,0 +1,70 @@
+---
+/**
+ * HomeHero.astro — first screen of the redesign.
+ *  - our hero video in the background;
+ *  - an empty box bottom-left with [data-logo-anchor]: HomeHeader reads its
+ *    position/size and draws the BIG logo there, then makes it travel up;
+ *  - title, text and the two actions on the right, at the bottom.
+ */
+import '../../styles/home/home-hero.css';
+---
+
+<section class="hv-hero" aria-label="Accueil">
+  <div class="hv-hero-media">
+    <video autoplay muted loop playsinline preload="metadata">
+      <source src="/videos/hero_video.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- Where the big logo sits at the start. Empty on purpose. -->
+  <div class="hv-hero-logo-anchor" data-logo-anchor aria-hidden="true"></div>
+
+  <div class="hv-hero-copy">
+    <p class="hv-label hv-hero-in">Cuisines · Dressings · Kits</p>
+    <h1 class="hv-hero-title">
+      <span class="hv-w"><span>L'art</span></span>
+      <span class="hv-w"><span>d'habiter.</span></span>
+    </h1>
+    <p class="hv-hero-desc hv-hero-in">
+      Chaque espace mérite d'être pensé avec soin. Nous créons des meubles sur mesure qui allient
+      matériaux nobles, savoir-faire artisanal et esthétique intemporelle.
+    </p>
+    <div class="hv-hero-actions hv-hero-in">
+      <a class="hv-btn" href="#univers">Explorer nos univers <span class="hv-arr"></span></a>
+      <a class="hv-link" href="/contact">Prendre RDV</a>
+    </div>
+  </div>
+
+  <div class="hv-hero-hint" aria-hidden="true"></div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (!reduce) {
+    // Entrance: each word of the title rises from behind a "mask"
+    // (.hv-w has overflow: hidden, so the word is invisible until it slides in)
+    gsap.timeline({ delay: 0.5 })
+      .from('.hv-hero-title .hv-w > span', { yPercent: 110, duration: 1.1, ease: 'expo.out', stagger: 0.12 })
+      .from('.hv-hero-in', { y: 24, autoAlpha: 0, duration: 0.9, ease: 'power3.out', stagger: 0.12 }, 0.3);
+
+    // While we scroll away from the hero: the video zooms a little and the
+    // text leaves a bit faster than the page (small depth effect = parallax)
+    gsap.to('.hv-hero-media video', {
+      scale: 1.08, ease: 'none',
+      scrollTrigger: { trigger: '.hv-hero', start: 'top top', end: 'bottom top', scrub: true },
+    });
+    gsap.to('.hv-hero-copy', {
+      y: -80, autoAlpha: 0, ease: 'none',
+      scrollTrigger: { trigger: '.hv-hero', start: '30% top', end: 'bottom top', scrub: true },
+    });
+    gsap.to('.hv-hero-hint', {
+      autoAlpha: 0, ease: 'none',
+      scrollTrigger: { trigger: '.hv-hero', start: 'top top', end: '10% top', scrub: true },
+    });
+  }
+</script>

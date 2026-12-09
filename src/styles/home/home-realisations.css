@@ -1,0 +1,93 @@
+/* ==========================================================================
+   home-realisations.css — villas on a coastline (redesign). Light section.
+   ========================================================================== */
+
+.hr {
+  background: var(--hv-ivory);
+  color: #141312;
+  padding: clamp(100px, 15vh, 160px) clamp(20px, 6vw, 96px);
+}
+.hr .hv-label { color: var(--hv-oxblood); }
+.hr .hv-link { color: #141312; }
+.hr .hv-link::after { background: var(--hv-oxblood); }
+
+.hr-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 30px;
+  margin-bottom: clamp(36px, 7vh, 70px);
+}
+.hr-title { margin: 0; max-width: 18ch; font: 300 clamp(38px, 4.6vw, 72px)/1.05 var(--hv-serif); }
+.hr-title em { font-style: italic; color: var(--hv-oxblood); }
+
+.hr-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 5vw, 80px);
+}
+
+/* ---------- The map ---------- */
+.hr-map { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 80vh; }
+.hr-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hr-coast { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+/* A dotted gold "echo" of the coast, a bit offset: like the sea's reflection */
+.hr-echo { fill: none; stroke: rgba(193, 168, 112, .55); stroke-width: 1; stroke-dasharray: 2 6; }
+.hr-dot { cursor: pointer; }
+.hr-core { fill: var(--hv-oxblood); }
+.hr-halo { fill: none; stroke: var(--hv-oxblood); opacity: .5; transform-box: fill-box; transform-origin: center; }
+.hr-dot.is-active .hr-halo { animation: hrPulse 1.8s ease-out infinite; }
+@keyframes hrPulse {
+  from { transform: scale(1); opacity: .7; }
+  to { transform: scale(3.2); opacity: 0; }
+}
+.hr-city { fill: #141312; font: 400 10px var(--hv-sans); letter-spacing: .2em; text-transform: uppercase; }
+
+/* The photo card that appears next to the active villa */
+.hr-preview {
+  position: absolute;
+  width: min(46%, 240px);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--hv-oxblood);
+  box-shadow: 0 20px 50px rgba(20, 19, 18, .25);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(24px, -50%) scale(.92);   /* to the right of the dot, vertically centred */
+  transition: opacity .45s var(--hv-ease), transform .45s var(--hv-ease), left .6s var(--hv-ease), top .6s var(--hv-ease);
+}
+.hr-preview.is-shown { opacity: 1; transform: translate(24px, -50%) scale(1); }
+.hr-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- The list ---------- */
+.hr-list { list-style: none; margin: 0; padding: 0; }
+.hr-list li { border-top: 1px solid rgba(20, 19, 18, .14); }
+.hr-list li:last-child { border-bottom: 1px solid rgba(20, 19, 18, .14); }
+.hr-list button {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px;
+  padding: 24px 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  opacity: .4;
+  transition: opacity .4s var(--hv-ease), padding .4s var(--hv-ease);
+}
+.hr-list li.is-active button { opacity: 1; padding-left: 12px; }
+.hr-kind { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--hv-oxblood); }
+.hr-name { display: block; font: 300 clamp(26px, 2.4vw, 36px)/1.1 var(--hv-serif); }
+.hr-desc { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: #6b6358; }
+
+@media (max-width: 799px) {
+  .hr-head, .hr-grid { grid-template-columns: minmax(0, 1fr); }
+  .hr-map { max-height: 70vh; }
+  .hr-list button { grid-template-columns: 80px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hr-dot.is-active .hr-halo { animation: none; }
+}

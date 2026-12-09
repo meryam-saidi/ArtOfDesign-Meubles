@@ -1,0 +1,113 @@
+/* ==========================================================================
+   home-process.css — "Avant la lumière, il y a une idée." (redesign)
+   ========================================================================== */
+
+.hp { position: relative; background: var(--hv-void); }
+.hp-stage { position: relative; height: 100vh; overflow: hidden; }
+
+/* Both photos fill the stage, one on top of the other */
+.hp-layer { position: absolute; inset: 0; }
+.hp-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* The idea: grey, almost black */
+.hp-idea img { filter: grayscale(1) brightness(.2) contrast(1.15); }
+
+/* The realisation: full colour, but only visible INSIDE a soft circle.
+   mask-image works like a stencil: black = visible, transparent = hidden.
+   The script updates --x, --y (centre) and --r (radius) every frame. */
+.hp-real {
+  --x: 65%;
+  --y: 50%;
+  --r: 0px;
+  -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, #000 40%, transparent 100%);
+          mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 0%, #000 40%, transparent 100%);
+}
+
+/* Dark gradient on the left so the steps stay readable over the photo */
+.hp-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(11, 11, 12, .9), rgba(11, 11, 12, .55) 45%, transparent 75%);
+}
+
+/* ---------- Phase 1: the sentence alone ---------- */
+.hp-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8vw;
+  text-align: center;
+  pointer-events: none;
+}
+.hp-intro h2 {
+  margin: 0;
+  font: 300 clamp(40px, 6vw, 96px)/1.05 var(--hv-serif);
+  color: var(--hv-ivory);
+}
+.hp-intro h2 em { font-style: italic; color: var(--hv-gold-hi); }
+
+/* ---------- Phase 2: the steps ---------- */
+.hp-steps {
+  position: absolute;
+  left: clamp(22px, 6vw, 96px);
+  top: 0;
+  bottom: 0;
+  width: min(680px, 56vw);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  visibility: hidden;                /* GSAP shows it in phase 2 */
+}
+.hp-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(12px, 1.4vw, 22px);
+}
+/* The "On" column: same font size as the lines so the "On" sits exactly on each line */
+.hp-on-col { position: relative; width: 1.9ch; font: italic 400 clamp(30px, 3.8vw, 60px)/1.22 var(--hv-serif); }
+.hp-on { position: absolute; left: 0; top: 0; color: var(--hv-wine); will-change: transform; }
+.hp-lines p {
+  margin: 0;
+  font: 300 clamp(30px, 3.8vw, 60px)/1.22 var(--hv-serif);
+  color: rgba(239, 232, 218, .2);
+  transition: color .6s var(--hv-ease);
+}
+.hp-lines p.is-on { color: var(--hv-ivory); }
+
+.hp-hint {
+  position: absolute;
+  right: clamp(22px, 4vw, 60px);
+  bottom: 30px;
+  margin: 0;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+  visibility: hidden;
+}
+
+/* A thin gold ring that follows the mouse inside the section */
+.hp-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 1px solid var(--hv-gold-hi);
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .3s;
+}
+.hp-stage:hover .hp-cursor { opacity: 1; }
+
+@media (max-width: 699px) {
+  .hp-shade { background: linear-gradient(to top, rgba(11, 11, 12, .92), rgba(11, 11, 12, .6) 55%, rgba(11, 11, 12, .3)); }
+  .hp-steps { left: 22px; right: 22px; width: auto; align-items: flex-end; padding-bottom: 90px; }
+}

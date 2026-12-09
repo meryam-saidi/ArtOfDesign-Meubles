@@ -1,0 +1,137 @@
+/* ==========================================================================
+   home-header.css — header, travelling logo and diagonal menu (redesign)
+   All classes start with "hh-" so nothing collides with the old header.css
+   ========================================================================== */
+
+/* ---------- Header bar ---------- */
+.hh-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 clamp(18px, 3.4vw, 48px);
+  pointer-events: none;              /* the empty bar never blocks clicks… */
+}
+.hh-header > * { pointer-events: auto; } /* …but its children do get them */
+
+/* The slot: same ratio as the logo (5600 x 4320 ≈ 1.3 : 1) so nothing gets squashed */
+.hh-logo-slot { width: 96px; height: 74px; }
+
+/* ---------- The logo (fixed, moved with transforms by the script) ---------- */
+.hh-logo {
+  position: fixed;
+  z-index: 60;
+  display: block;
+  transform-origin: 0 0;             /* we scale from its top-left corner */
+  will-change: transform;
+}
+.hh-logo-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.hh-lg-mono { fill: var(--hv-gold); }
+.hh-lg-txt { fill: #cfc8bc; }
+
+/* ---------- Menu button ---------- */
+.hh-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 48px;
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: #fff;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  mix-blend-mode: difference;        /* stays visible on dark AND light sections */
+}
+.hh-bars { position: relative; width: 30px; height: 9px; }
+.hh-bars::before,
+.hh-bars::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: currentColor;
+  transition: transform .5s var(--hv-ease), left .5s var(--hv-ease);
+}
+.hh-bars::before { top: 0; }
+.hh-bars::after { bottom: 0; left: 8px; }
+/* Open state: the two lines cross a little (an elegant "x") */
+.hh-menu-open .hh-bars::before { transform: translateY(4px) rotate(18deg); }
+.hh-menu-open .hh-bars::after { transform: translateY(-4px) rotate(-18deg); left: 0; }
+
+/* ---------- Diagonal menu ---------- */
+.hh-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 40px;
+  padding: 120px clamp(22px, 6vw, 96px) clamp(32px, 6vh, 64px);
+  background: var(--hv-oxblood-deep);
+  clip-path: polygon(0 0, 0 0, 0 0);  /* closed: a triangle of size zero */
+  visibility: hidden;
+  overflow-y: auto;
+}
+/* A thin gold diagonal crossing the menu, to echo the movement */
+.hh-menu::after {
+  content: "";
+  position: absolute;
+  left: -10%;
+  top: 0;
+  width: 140%;
+  height: 1px;
+  background: rgba(193, 168, 112, .35);
+  transform-origin: 0 0;
+  transform: rotate(32deg);
+  pointer-events: none;
+}
+.hh-menu-nav { display: flex; flex-direction: column; }
+.hh-menu-nav a {
+  display: grid;
+  grid-template-columns: 132px auto;  /* small label column + big word */
+  align-items: baseline;
+  justify-self: start;
+  font: 300 clamp(30px, 4.6vw, 68px)/1.1 var(--hv-serif);
+  color: var(--hv-ivory);
+  text-decoration: none;
+  transition: color .4s var(--hv-ease), transform .5s var(--hv-ease);
+}
+.hh-menu-nav a small {
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.hh-menu-nav a:hover { color: var(--hv-gold-hi); transform: translateX(14px); }
+
+.hh-menu-side { color: var(--hv-grey); font-size: 14px; line-height: 1.9; }
+.hh-menu-side strong {
+  display: block;
+  margin: 22px 0 8px;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.hh-menu-side a { color: inherit; text-decoration: none; }
+.hh-menu-side a:hover { color: var(--hv-ivory); }
+.hh-socials { display: flex; gap: 18px; flex-wrap: wrap; }
+
+/* The page wrapper is what the menu pushes away */
+#hhPage { position: relative; z-index: 1; background: var(--hv-void); transform-origin: 0 0; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 699px) {
+  .hh-header { height: 84px; }
+  .hh-logo-slot { width: 66px; height: 51px; }
+  .hh-menu { grid-template-columns: minmax(0, 1fr); padding-top: 100px; }
+  .hh-menu-nav a { grid-template-columns: 108px auto; }
+  .hh-menu-side { display: none; }
+}

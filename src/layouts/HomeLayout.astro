@@ -1,0 +1,92 @@
+---
+/**
+ * HomeLayout.astro — layout for the redesigned pages (/v2).
+ * We keep the old Layout.astro untouched: this one has the new header
+ * (logo + diagonal menu) and a Lenis smooth scroll that talks to GSAP.
+ */
+import HomeHeader from '../components/home/HomeHeader.astro';
+import HomeFooter from '../components/home/HomeFooter.astro';
+import CustomCursor from '../components/CustomCursor.astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+import '../styles/global.css';
+import '../styles/home/home-base.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="fr" data-bg="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <link rel="icon" type="image/svg+xml" href="/faviconAd.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&family=Philosopher:ital,wght@0,400;0,700;1,400&family=Syne:wght@800&display=swap" rel="stylesheet" />
+    <title>{title}</title>
+  </head>
+  <body class="home-v2">
+    <!-- global.css hides the system cursor on desktop, so we always need the custom one -->
+    <CustomCursor />
+
+    <!-- Header, logo and menu live OUTSIDE #hhPage, so they don't move when the menu pushes the page away -->
+    <HomeHeader />
+
+    <main id="hhPage">
+      <slot />
+      <!-- inside #hhPage so it moves with the page when the menu opens -->
+      <HomeFooter />
+    </main>
+
+    <SpeedInsights />
+
+    <script>
+      import Lenis from 'lenis';
+      import gsap from 'gsap';
+      import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+      gsap.registerPlugin(ScrollTrigger);
+
+      // Users who asked their system for less motion get the normal browser scroll
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (!reduce) {
+        const lenis = new Lenis({
+          duration: 1.2,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+          smoothWheel: true,
+        });
+
+        // THE important part (this is what the old layout misses):
+        // 1) each time Lenis scrolls, we tell ScrollTrigger to update right away;
+        // 2) Lenis is driven by GSAP's own clock (ticker) instead of its own requestAnimationFrame.
+        // Result: scroll and animations are computed in the very same frame → no jitter.
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000)); // GSAP gives seconds, Lenis wants ms
+        gsap.ticker.lagSmoothing(0);
+
+        // We share it so other components can stop it (menu) or use it for links
+        (window as any).__lenis = lenis;
+      }
+
+      // Smooth jump for in-page links (#univers, #contact…)
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+        a.addEventListener('click', (e) => {
+          const target = document.querySelector(a.getAttribute('href')!);
+          if (!target) return;
+          e.preventDefault();
+          const lenis = (window as any).__lenis;
+          if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+          else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        });
+      });
+
+      // Fonts change text sizes: once they're loaded, every ScrollTrigger re-measures
+      document.fonts?.ready.then(() => ScrollTrigger.refresh());
+    </script>
+  </body>
+</html>

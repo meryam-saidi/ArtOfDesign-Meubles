@@ -1,0 +1,118 @@
+/* ==========================================================================
+   home-base.css — shared tokens and small pieces for the redesign (/v2)
+   Everything is scoped under body.home-v2, so the old pages are never affected.
+   ========================================================================== */
+
+/* Lenis' recommended CSS: it must win over global.css "scroll-behavior: smooth" */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body.home-v2 {
+  /* Palette of the redesign (gold = the logo gold, same as --gold in global.css) */
+  --hv-void: #0b0b0c;
+  --hv-gold: var(--gold, #c1a870);
+  --hv-gold-hi: #e2cc98;
+  --hv-ivory: #efe8da;
+  --hv-grey: #a39d93;
+  --hv-emerald: #1f4d3f;
+  --hv-emerald-deep: #10291f;
+  --hv-oxblood: #5a1a22;
+  --hv-oxblood-deep: #2a0d12;
+  --hv-wine: #c4566a;          /* oxblood made lighter, readable on black */
+
+  /* Our fonts (already used on the site) */
+  --hv-sans: var(--font-primary, 'Montserrat', sans-serif);
+  --hv-serif: var(--font-serif, 'Cormorant Garamond', serif);
+  --hv-accent: var(--font-accent, 'Philosopher', serif);
+
+  /* One easing for the whole site: slow start, slow end → "luxury" feel */
+  --hv-ease: cubic-bezier(.65, .05, .2, 1);
+
+  background: var(--hv-void);
+  color: var(--hv-ivory);
+}
+
+/* ---------- Small uppercase label above titles ---------- */
+.home-v2 .hv-label {
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+  margin: 0 0 18px;
+}
+
+/* ---------- Main button: thin gold border, gold fill rising on hover ---------- */
+.home-v2 .hv-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 28px;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--hv-gold-hi);
+  border: 1px solid rgba(193, 168, 112, .7);
+  overflow: hidden;
+  isolation: isolate;               /* keeps the ::before fill BEHIND the text */
+  transition: color .5s var(--hv-ease), border-color .5s var(--hv-ease);
+}
+.home-v2 .hv-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--hv-gold);
+  transform: translateY(101%);      /* hidden just under the button */
+  transition: transform .55s var(--hv-ease);
+}
+.home-v2 .hv-btn:hover,
+.home-v2 .hv-btn:focus-visible { color: var(--hv-void); border-color: var(--hv-gold); }
+.home-v2 .hv-btn:hover::before,
+.home-v2 .hv-btn:focus-visible::before { transform: none; }
+
+/* The little arrow inside the button, drawn with CSS */
+.home-v2 .hv-btn .hv-arr { width: 22px; height: 1px; background: currentColor; position: relative; }
+.home-v2 .hv-btn .hv-arr::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid currentColor;
+  border-right: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+/* ---------- Secondary action: text with an underline that slides away on hover ---------- */
+.home-v2 .hv-link {
+  position: relative;
+  display: inline-block;
+  padding: 18px 0;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--hv-ivory);
+}
+.home-v2 .hv-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  height: 1px;
+  background: var(--hv-gold);
+  transform-origin: right;
+  transition: transform .5s var(--hv-ease);
+}
+.home-v2 .hv-link:hover::after { transform: scaleX(0); }
+
+/* Keyboard users still see where they are */
+.home-v2 a:focus-visible,
+.home-v2 button:focus-visible { outline: 1px solid var(--hv-gold) !important; outline-offset: 4px; }

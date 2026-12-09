@@ -1,0 +1,102 @@
+/* ==========================================================================
+   home-hero.css — first screen of the redesign
+   ========================================================================== */
+
+.hv-hero {
+  position: relative;
+  height: 100vh;
+  height: 100svh;                    /* phones: ignores the moving address bar */
+  min-height: 560px;
+  overflow: hidden;
+}
+
+/* ---------- Background video ---------- */
+.hv-hero-media { position: absolute; inset: 0; }
+.hv-hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Darker bottom-left (for the logo) and on the right (for the text) */
+.hv-hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 55% 65% at 0% 100%, rgba(11, 11, 12, .8), transparent 70%),
+    linear-gradient(to left, rgba(11, 11, 12, .82), rgba(11, 11, 12, .2) 55%, transparent 75%),
+    linear-gradient(to top, rgba(11, 11, 12, .55), transparent 40%);
+}
+
+/* ---------- The big-logo place (read by HomeHeader's script) ----------
+   Change width / left / bottom here to change where and how big the logo starts.
+   The height follows the logo ratio (5600 / 4320). */
+.hv-hero-logo-anchor {
+  position: absolute;
+  left: clamp(22px, 5vw, 80px);
+  bottom: clamp(36px, 8vh, 90px);
+  width: clamp(200px, 26vw, 400px);
+  aspect-ratio: 5600 / 4320;
+  pointer-events: none;
+}
+
+/* ---------- Text + actions: right side, bottom ---------- */
+.hv-hero-copy {
+  position: absolute;
+  right: clamp(22px, 6vw, 96px);
+  bottom: clamp(44px, 10vh, 120px);
+  width: min(480px, 40vw);
+}
+.hv-hero-title {
+  margin: 0;
+  font: italic 300 clamp(48px, 6.2vw, 100px)/.98 var(--hv-serif);
+  color: var(--hv-ivory);
+}
+/* Each word sits in a box that hides what overflows: the "mask" for the entrance */
+.hv-hero-title .hv-w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; }
+.hv-hero-title .hv-w > span { display: inline-block; }
+.hv-hero-desc {
+  margin: 20px 0 0;
+  max-width: 40ch;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #d6cec0;
+}
+.hv-hero-actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-top: 32px; }
+
+/* ---------- Scroll hint: a thin gold line that breathes ---------- */
+.hv-hero-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  width: 1px;
+  height: 56px;
+  margin-left: -.5px;
+  background: linear-gradient(to bottom, transparent, var(--hv-gold));
+  transform-origin: top;
+  animation: hvBreathe 2.4s ease-in-out infinite;
+}
+@keyframes hvBreathe {
+  0%, 100% { transform: scaleY(.3); opacity: .3; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---------- Small screens: logo still bottom-left, text right-aligned above it ---------- */
+@media (max-width: 699px) {
+  /* on a phone the text covers the busy part of the video: we darken more */
+  .hv-hero-media::after {
+    background: linear-gradient(to top, rgba(11, 11, 12, .9), rgba(11, 11, 12, .6) 55%, rgba(11, 11, 12, .35));
+  }
+  .hv-hero-logo-anchor { width: 44vw; left: 20px; bottom: 28px; }
+  .hv-hero-copy {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    /* leave room for the logo under the text: logo height + a gap */
+    bottom: calc(28px + 44vw * 4320 / 5600 + 36px);
+    text-align: right;
+  }
+  .hv-hero-desc { margin-left: auto; font-size: 13px; }
+  .hv-hero-actions { justify-content: flex-end; gap: 18px; }
+  .hv-hero-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hv-hero-hint { animation: none; opacity: .6; }
+}

@@ -1,0 +1,21 @@
+---
+/**
+ * /v2 — the redesigned home, built section by section.
+ * The current home (src/pages/index.astro) is untouched.
+ */
+import HomeLayout from '../../layouts/HomeLayout.astro';
+import HomeHero from '../../components/home/HomeHero.astro';
+import HomeUnivers from '../../components/home/HomeUnivers.astro';
+import HomeProcess from '../../components/home/HomeProcess.astro';
+import HomeRealisations from '../../components/home/HomeRealisations.astro';
+import HomeContact from '../../components/home/HomeContact.astro';
+---
+
+<HomeLayout title="Art Of Design | L'art d'habiter">
+  <HomeHero />
+  <HomeUnivers />
+  <HomeProcess />
+  <HomeRealisations />
+  <HomeContact />
+  <!-- the footer comes from HomeLayout -->
+</HomeLayout>

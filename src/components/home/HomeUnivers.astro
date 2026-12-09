@@ -1,0 +1,69 @@
+---
+/**
+ * HomeUnivers.astro — SIMPLE version for now (we'll design it properly later).
+ * Three cards: Cuisines, Dressings, Kits. Each card is revealed from the bottom
+ * when it enters the screen, and its photo zooms out slowly while we scroll.
+ */
+import '../../styles/home/home-univers.css';
+
+const univers = [
+  { name: 'Cuisines', line: 'Le cœur de la maison, dessiné sur mesure.', image: '/images/autres/categorieKitchen.png', href: '/cuisines' },
+  { name: 'Dressings', line: 'Chaque chose trouve sa place.', image: '/images/autres/categorieDressing.png', href: '/dressing' },
+  { name: 'Kits', line: 'Vous composez, nous assemblons.', image: '/images/autres/meubles_categorie.png', href: '/meubles' },
+];
+---
+
+<section id="univers" class="hu" aria-label="Nos univers">
+  <header class="hu-head">
+    <p class="hv-label">Nos univers</p>
+    <h2 class="hu-title">Trois univers, <em>une même exigence.</em></h2>
+  </header>
+
+  <div class="hu-grid">
+    {univers.map((u) => (
+      <a class="hu-card" href={u.href}>
+        <div class="hu-media">
+          <img src={u.image} alt={u.name} loading="lazy" />
+        </div>
+        <div class="hu-body">
+          <h3 class="hu-name">{u.name}</h3>
+          <p class="hu-line">{u.line}</p>
+          <span class="hu-more">Découvrir <span class="hu-arr" aria-hidden="true"></span></span>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Title: a soft rise when the section arrives
+    gsap.from('.hu-head > *', {
+      y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
+      scrollTrigger: { trigger: '.hu', start: 'top 75%' },
+    });
+
+    // Cards: "clip-path: inset(top right bottom left)" cuts the card.
+    // inset(100% 0 0 0) = everything cut from the top → invisible;
+    // inset(0) = nothing cut → fully visible. So the card "opens" from the bottom.
+    gsap.fromTo('.hu-card',
+      { clipPath: 'inset(100% 0% 0% 0%)' },
+      {
+        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', stagger: 0.15,
+        scrollTrigger: { trigger: '.hu-grid', start: 'top 80%' },
+      }
+    );
+
+    // Each photo zooms out a little while the grid crosses the screen (depth)
+    gsap.utils.toArray<HTMLElement>('.hu-media img').forEach((img) => {
+      gsap.fromTo(img, { scale: 1.25 }, {
+        scale: 1, ease: 'none',
+        scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true },
+      });
+    });
+  }
+</script>
