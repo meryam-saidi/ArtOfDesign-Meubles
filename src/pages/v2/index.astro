@@ -3,19 +3,19 @@
  * /v2 — the redesigned home, built section by section.
  * The current home (src/pages/index.astro) is untouched.
  */
-import HomeLayout from '../../layouts/HomeLayout.astro';
-import HomeHero from '../../components/home/HomeHero.astro';
-import HomeUnivers from '../../components/home/HomeUnivers.astro';
-import HomeProcess from '../../components/home/HomeProcess.astro';
-import HomeRealisations from '../../components/home/HomeRealisations.astro';
-import HomeContact from '../../components/home/HomeContact.astro';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Hero from '../../components/sections/Hero.astro';
+import Univers from '../../components/sections/Univers.astro';
+import Process from '../../components/sections/Process.astro';
+import Realisations from '../../components/sections/Realisations.astro';
+import Contact from '../../components/sections/Contact.astro';
 ---
 
-<HomeLayout title="Art Of Design | L'art d'habiter">
-  <HomeHero />
-  <HomeUnivers />
-  <HomeProcess />
-  <HomeRealisations />
-  <HomeContact />
-  <!-- the footer comes from HomeLayout -->
-</HomeLayout>
+<SiteLayout title="Art Of Design | L'art d'habiter">
+  <Hero />
+  <Univers />
+  <Process />
+  <Realisations />
+  <Contact />
+  <!-- the header and the footer come from SiteLayout -->
+</SiteLayout>

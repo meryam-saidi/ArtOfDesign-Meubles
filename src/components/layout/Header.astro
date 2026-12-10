@@ -1,13 +1,13 @@
 ---
 /**
- * HomeHeader.astro — header of the redesign:
+^ * Header.astro — header of the redesign:
  *  - an empty "slot" top-left = where the logo lives once we scrolled;
  *  - the logo itself (fixed), which can start big somewhere else on the page
- *    (see HomeHero: the element with [data-logo-anchor]) and travel to the slot;
+ *    (see sections/Hero.astro: the element with [data-logo-anchor]) and travel to the slot;
  *  - the "Menu" button and the full-screen DIAGONAL menu.
  */
-import LogoAD from './LogoAD.astro';
-import '../../styles/home/home-header.css';
+import Logo from './Logo.astro';
+import '../../styles/layout/header.css';
 
 const links = [
   { small: 'Accueil', label: 'Art of Design', href: '/v2' },
@@ -30,7 +30,7 @@ const links = [
 </header>
 
 <a id="hhLogo" class="hh-logo" href="/v2" aria-label="Art of Design — accueil">
-  <LogoAD />
+  <Logo />
 </a>
 
 <div id="hhMenu" class="hh-menu" aria-hidden="true">

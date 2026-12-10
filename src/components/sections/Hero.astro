@@ -1,12 +1,12 @@
 ---
 /**
- * HomeHero.astro — first screen of the redesign.
+ * Hero.astro — first screen of the redesign.
  *  - our hero video in the background;
- *  - an empty box bottom-left with [data-logo-anchor]: HomeHeader reads its
+ *  - an empty box bottom-left with [data-logo-anchor]: layout/Header.astro reads its
  *    position/size and draws the BIG logo there, then makes it travel up;
  *  - title, text and the two actions on the right, at the bottom.
  */
-import '../../styles/home/home-hero.css';
+import '../../styles/sections/hero.css';
 ---
 
 <section class="hv-hero" aria-label="Accueil">
@@ -20,14 +20,15 @@ import '../../styles/home/home-hero.css';
   <div class="hv-hero-logo-anchor" data-logo-anchor aria-hidden="true"></div>
 
   <div class="hv-hero-copy">
+    <!--
     <p class="hv-label hv-hero-in">Cuisines · Dressings · Kits</p>
+    -->
     <h1 class="hv-hero-title">
       <span class="hv-w"><span>L'art</span></span>
       <span class="hv-w"><span>d'habiter.</span></span>
     </h1>
     <p class="hv-hero-desc hv-hero-in">
-      Chaque espace mérite d'être pensé avec soin. Nous créons des meubles sur mesure qui allient
-      matériaux nobles, savoir-faire artisanal et esthétique intemporelle.
+      Chaque espace, pensé avec soin. Chaque meuble, fait sur mesure.
     </p>
     <div class="hv-hero-actions hv-hero-in">
       <a class="hv-btn" href="#univers">Explorer nos univers <span class="hv-arr"></span></a>
