@@ -10,7 +10,7 @@
 import '../../styles/sections/process.css';
 
 const image = '/images/autres/kitchen_categorie.jpg';
-const steps = ['écoute vos envies.', 'dessine chaque détail.', 'fabrique sur mesure.', 'assemble et on livre.'];
+const steps = ['écoutons vos envies.', 'dessinons chaque détail.', 'fabriquons sur mesure.', 'assemblons et livrons.'];
 ---
 
 <section id="processus" class="hp" aria-label="Notre processus">
@@ -22,18 +22,19 @@ const steps = ['écoute vos envies.', 'dessine chaque détail.', 'fabrique sur m
 
     <!-- Phase 1: the sentence, centred in the void -->
     <div class="hp-intro">
-      <p class="hv-label">Notre processus</p>
-      <h2>Avant la lumière,<br /><em>il y a une idée.</em></h2>
+      <h2>Avant la lumière,<br />il y a une idée.<em></em></h2>
     </div>
 
     <!-- Phase 2: the steps, with the "On" that walks down -->
     <div class="hp-steps">
       <div class="hp-grid">
-        <div class="hp-on-col"><span class="hp-on">On</span></div>
+        <div class="hp-on-col"><span class="hp-on">Nous</span></div>
         <div class="hp-lines">
           {steps.map((s, i) => <p class={i === 0 ? 'is-on' : ''}>{s}</p>)}
         </div>
       </div>
+      <!-- Conclusion: appears at the last step, when the whole kitchen is revealed -->
+      <p class="hp-outro">L'idée devient espace. L'espace devient le vôtre.</p>
     </div>
 
     <p class="hp-hint">Promenez la lumière</p>
@@ -137,7 +138,9 @@ const steps = ['écoute vos envies.', 'dessine chaque détail.', 'fabrique sur m
   for (let i = 1; i < lines.length; i++) {
     tl.to(on, { y: () => lineY(i), duration: 0.6, ease: 'power2.inOut' }, 2.2 + stepLen * i - 0.3);
   }
-  tl.to({}, { duration: 0.01 }, 10); // makes sure the timeline is exactly 10 units long
+  // Last step: the conclusion fades in under the steps
+  tl.fromTo('.hp-outro', { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 2.2 + stepLen * (lines.length - 1) + 0.3);
+  tl.to({}, { duration: 0.02 }, 10); // makes sure the timeline is exactly 20 units long
 
   // The sentence also appears softly when we arrive
   if (!reduce) {

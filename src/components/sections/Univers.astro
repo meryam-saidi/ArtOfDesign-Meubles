@@ -1,36 +1,70 @@
 ---
 /**
- * Univers.astro — SIMPLE version for now (we'll design it properly later).
- * Three cards: Cuisines, Dressings, Kits. Each card is revealed from the bottom
- * when it enters the screen, and its photo zooms out slowly while we scroll.
+ * Univers.astro — "les panneaux" (horizontal accordion).
+ * Three tall panels side by side. Closed: narrow, with the name written vertically.
+ * Open: the panel takes most of the width and shows its sentence, its models
+ * (small tags) and a "Découvrir" link. Desktop: opens on hover. Phone: on tap.
+ * One panel is always open (Cuisines at the start).
  */
 import '../../styles/sections/univers.css';
 
 const univers = [
-  { name: 'Cuisines', line: 'Le cœur de la maison, dessiné sur mesure.', image: '/images/autres/categorieKitchen.png', href: '/cuisines' },
-  { name: 'Dressings', line: 'Chaque chose trouve sa place.', image: '/images/autres/categorieDressing.png', href: '/dressing' },
-  { name: 'Kits', line: 'Vous composez, nous assemblons.', image: '/images/autres/meubles_categorie.png', href: '/meubles' },
+  {
+    name: 'Cuisines',
+    line: 'Le cœur de la maison, dessiné sur mesure.',
+    image: '/images/autres/categorieKitchen.png',
+    href: '/cuisines',
+    desc: 'En I pour les pièces étroites, en L ou en U pour gagner en plan de travail, ou avec un îlot central pour cuisiner et recevoir.',
+    models: ['Forme en I', 'Forme en L', 'Forme en U', 'Îlot central'],
+  },
+  {
+    name: 'Dressings',
+    line: 'Chaque chose trouve sa place.',
+    image: '/images/autres/categorieDressing.png',
+    href: '/dressing',
+    desc: 'En I, avec portes à la française ou coulissantes pour gagner de la place, ou en L pour exploiter les angles. Penderies, tiroirs et étagères sont pensés selon vos besoins.',    
+    models: ['Forme en I · à la française', 'Forme en I · coulissant', 'Forme en L'],
+  },
+  {
+    name: 'Kits',
+    line: 'Vous composez, nous assemblons.',
+    image: '/images/autres/meubles_categorie.png',
+    href: '/meubles',
+    desc: 'Colonnes, éléments bas et éléments hauts, à combiner selon votre espace. Vous choisissez, nous fabriquons.',
+    models: ['Colonnes', 'Éléments bas', 'Éléments hauts', 'Kits dressing'],
+  },
 ];
 ---
 
 <section id="univers" class="hu" aria-label="Nos univers">
-  <header class="hu-head">
-    <p class="hv-label">Nos univers</p>
-    <h2 class="hu-title">Trois univers, <em>une même exigence.</em></h2>
+  <header class="hv-head hu-head">
+    <h2 class="hv-title">Chaque espace a son propre langage</h2>
+    <div class="hv-head-text">
+      <p>
+        Des cuisines qui réunissent, des dressings qui organisent vos rituels, des kits qui donnent vie à vos idées.
+        Trois univers, une même exigence : créer des espaces qui vous ressemblent et s'inscrivent naturellement
+        dans votre quotidien.
+      </p>
+    </div>
   </header>
 
-  <div class="hu-grid">
-    {univers.map((u) => (
-      <a class="hu-card" href={u.href}>
-        <div class="hu-media">
-          <img src={u.image} alt={u.name} loading="lazy" />
-        </div>
-        <div class="hu-body">
+  <div class="hu-panels">
+    {univers.map((u, i) => (
+      <article class:list={['hu-panel', { 'is-open': i === 0 }]} data-i={i}>
+        <img class="hu-img" src={u.image} alt={u.name} loading="lazy" />
+
+        <!-- Closed state: the whole panel is a button that opens it (keyboard + tap) -->
+        <button class="hu-toggle" type="button" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`hu-content-${i}`}>
+          <span class="hu-vname">{u.name}</span>
+        </button>
+
+        <!-- Open state: sentence, models, link -->
+        <div class="hu-content" id={`hu-content-${i}`}>
           <h3 class="hu-name">{u.name}</h3>
-          <p class="hu-line">{u.line}</p>
-          <span class="hu-more">Découvrir <span class="hu-arr" aria-hidden="true"></span></span>
+          <p class="hu-line">{u.desc}</p>
+          <a class="hv-link" href={u.href}>Découvrir</a>
         </div>
-      </a>
+      </article>
     ))}
   </div>
 </section>
@@ -40,30 +74,41 @@ const univers = [
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   gsap.registerPlugin(ScrollTrigger);
 
+  const panels = [...document.querySelectorAll<HTMLElement>('.hu-panel')];
+  const canHover = window.matchMedia('(hover: hover)').matches;
+
+  // Open one panel, close the others.
+  // The width change itself is pure CSS (flex-grow transition in univers.css).
+  function open(i: number) {
+    panels.forEach((p, k) => {
+      const on = k === i;
+      p.classList.toggle('is-open', on);
+      p.querySelector('.hu-toggle')!.setAttribute('aria-expanded', String(on));
+    });
+  }
+
+  panels.forEach((p, i) => {
+    // Desktop: just passing over a panel opens it
+    if (canHover) p.addEventListener('mouseenter', () => open(i));
+    // Tap / click / keyboard (Enter, Space): the hidden button opens it
+    p.querySelector('.hu-toggle')!.addEventListener('click', () => open(i));
+  });
+
+  /* ---------- Entrance ----------
+     The panels rise one after the other: clip-path "inset(100% 0 0 0)" cuts
+     everything from the top (invisible), "inset(0)" shows everything. */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // Title: a soft rise when the section arrives
     gsap.from('.hu-head > *', {
-      y: 40, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
+      y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
       scrollTrigger: { trigger: '.hu', start: 'top 75%' },
     });
-
-    // Cards: "clip-path: inset(top right bottom left)" cuts the card.
-    // inset(100% 0 0 0) = everything cut from the top → invisible;
-    // inset(0) = nothing cut → fully visible. So the card "opens" from the bottom.
-    gsap.fromTo('.hu-card',
+    gsap.fromTo('.hu-panel',
       { clipPath: 'inset(100% 0% 0% 0%)' },
       {
-        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', stagger: 0.15,
-        scrollTrigger: { trigger: '.hu-grid', start: 'top 80%' },
+        clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', stagger: 0.12,
+        scrollTrigger: { trigger: '.hu-panels', start: 'top 80%' },
+        clearProps: 'clipPath', // once done, we remove it so it never interferes with the hover
       }
     );
-
-    // Each photo zooms out a little while the grid crosses the screen (depth)
-    gsap.utils.toArray<HTMLElement>('.hu-media img').forEach((img) => {
-      gsap.fromTo(img, { scale: 1.25 }, {
-        scale: 1, ease: 'none',
-        scrollTrigger: { trigger: img, start: 'top bottom', end: 'bottom top', scrub: true },
-      });
-    });
   }
 </script>

@@ -11,12 +11,16 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
 ---
 
 <section id="contact" class="hc" aria-label="Contact">
-  <p class="hv-label">Prendre rendez-vous</p>
-  <h2 class="hc-title">Et si votre maison était <em>la prochaine ?</em></h2>
-  <p class="hc-intro">
-    Chaque grand intérieur commence par une conversation. Décrivez-nous votre vision et nous vous
-    répondrons sous 48 heures avec une première proposition.
-  </p>
+  <header class="hv-head hc-head">
+    <h2 class="hv-title">Et si nous imaginions la suite ensemble ?</h2>
+    <div class="hv-head-text">
+      <p>
+        Il y a toujours une première idée derrière un bel intérieur. La vôtre mérite de prendre forme.
+        Racontez-nous votre projet, vos envies et votre vision. Nous serons ravis de donner vie à ce qui
+        n'existe encore que dans votre imagination.
+      </p>
+    </div>
+  </header>
 
   <div class="hc-grid">
     <form class="hc-form" id="hcForm" action={FORM_ACTION} method="POST" novalidate>
@@ -55,6 +59,9 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
     </form>
 
     <div class="hc-side">
+      <div class="hc-map">
+        <iframe src={MAP_SRC} title="Art of Design sur Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
       <div class="hc-info">
         <strong>Showroom</strong>
         <p>Tunis, Tunisie<br />Lun – Sam, 9h – 18h</p>
@@ -62,9 +69,6 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
       <div class="hc-info">
         <strong>Contact</strong>
         <p><a href="tel:+21652205530">+216 52 205 530</a><br /><a href="mailto:contact@artofdesign.tn">contact@artofdesign.tn</a></p>
-      </div>
-      <div class="hc-map">
-        <iframe src={MAP_SRC} title="Art of Design sur Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   </div>
@@ -77,7 +81,7 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
 
   /* ---------- Entrance ---------- */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.from('.hc > .hv-label, .hc-title, .hc-intro', {
+    gsap.from('.hc-head > *', {
       y: 50, opacity: 0, stagger: 0.12, duration: 1.2, ease: 'power3.out',
       scrollTrigger: { trigger: '.hc', start: 'top 70%' },
     });

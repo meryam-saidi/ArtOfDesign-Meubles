@@ -174,7 +174,7 @@
   button[type="submit"]:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-  }
+  } 
 
   /* ── BLOC CARTE DE LOCALISATION ── */
   .contact-map-container {

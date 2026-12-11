@@ -1,7 +1,7 @@
 /* ==========================================================================
    process.css — "Avant la lumière, il y a une idée." (redesign)
    ========================================================================== */
-
+ 
 .hp { position: relative; background: var(--hv-void); }
 .hp-stage { position: relative; height: 100vh; overflow: hidden; }
 
@@ -43,12 +43,16 @@
   text-align: center;
   pointer-events: none;
 }
+/* Same family as the other section titles (Montserrat light, uppercase),
+   a little bigger because it's alone on the screen */
 .hp-intro h2 {
   margin: 0;
-  font: 300 clamp(40px, 6vw, 96px)/1.05 var(--hv-serif);
+  font: 300 clamp(22px, 2vw, 32px)/1.35 var(--hv-sans);
+  letter-spacing: .06em;
+  text-transform: uppercase;
   color: var(--hv-ivory);
 }
-.hp-intro h2 em { font-style: italic; color: var(--hv-gold-hi); }
+.hp-intro h2 em { font-family: 'Philosopher', serif; color: var(--hv-gold-hi); }
 
 /* ---------- Phase 2: the steps ---------- */
 .hp-steps {
@@ -58,7 +62,9 @@
   bottom: 0;
   width: min(680px, 56vw);
   display: flex;
-  align-items: center;
+  flex-direction: column;            /* the steps, then the conclusion under them */
+  justify-content: center;
+  align-items: flex-start;
   pointer-events: none;
   visibility: hidden;                /* GSAP shows it in phase 2 */
 }
@@ -69,15 +75,25 @@
   column-gap: clamp(12px, 1.4vw, 22px);
 }
 /* The "On" column: same font size as the lines so the "On" sits exactly on each line */
-.hp-on-col { position: relative; width: 1.9ch; font: italic 400 clamp(30px, 3.8vw, 60px)/1.22 var(--hv-serif); }
-.hp-on { position: absolute; left: 0; top: 0; color: var(--hv-wine); will-change: transform; }
+.hp-on-col { position: relative; width: 3.5ch; font: normal 400 clamp(22px, 2.4vw, 36px)/1.4 var(--hv-serif); }
+.hp-on { position: absolute; left: 0; top: 0; color: var(--ivory); will-change: transform; }
 .hp-lines p {
   margin: 0;
-  font: 300 clamp(30px, 3.8vw, 60px)/1.22 var(--hv-serif);
-  color: rgba(239, 232, 218, .2);
-  transition: color .6s var(--hv-ease);
+  font: 300 clamp(22px, 2.4vw, 36px)/1.4 var(--hv-serif);
+  /*color: rgba(239, 232, 218, .2);
+  transition: color .6s var(--hv-ease); */
 }
 .hp-lines p.is-on { color: var(--hv-ivory); }
+
+/* The conclusion, under the steps (GSAP shows it at the last step) */
+.hp-outro {
+  margin: clamp(22px, 4vh, 40px) 0 0;
+  font: 400 px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-wine);
+  visibility: hidden;
+}
 
 .hp-hint {
   position: absolute;
@@ -87,7 +103,7 @@
   font: 400 10px/1 var(--hv-sans);
   letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--hv-gold);
+  color: var(--hv-wine);
   visibility: hidden;
 }
 
@@ -99,7 +115,7 @@
   width: 18px;
   height: 18px;
   margin: -9px 0 0 -9px;
-  border: 1px solid var(--hv-gold-hi);
+  border: 0px solid var(--hv-gold-hi);
   border-radius: 50%;
   pointer-events: none;
   opacity: 0;
@@ -109,5 +125,5 @@
 
 @media (max-width: 699px) {
   .hp-shade { background: linear-gradient(to top, rgba(11, 11, 12, .92), rgba(11, 11, 12, .6) 55%, rgba(11, 11, 12, .3)); }
-  .hp-steps { left: 22px; right: 22px; width: auto; align-items: flex-end; padding-bottom: 90px; }
+  .hp-steps { left: 22px; right: 22px; width: auto; justify-content: flex-end; padding-bottom: 90px; }
 }

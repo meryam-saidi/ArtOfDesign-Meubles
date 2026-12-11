@@ -20,13 +20,17 @@ const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.
 ---
 
 <section id="realisations" class="hr" aria-label="Nos réalisations">
-  <div class="hr-head">
-    <div>
-      <p class="hv-label">Nos réalisations</p>
-      <h2 class="hr-title">Chaque villa raconte <em>une histoire.</em></h2>
+  <header class="hv-head hr-head">
+    <h2 class="hv-title">Là où nos idées prennent vie</h2>
+    <div class="hv-head-text">
+      <p>
+        D'une région à l'autre, des espaces prennent forme et des histoires s'écrivent. Chaque réalisation porte
+        une vision, une rencontre et une attention particulière aux détails. Autant de lieux qui témoignent de notre
+        passion pour l'art de créer.
+      </p>
+      <a class="hv-link" href="/projets">Voir tous les projets</a>
     </div>
-    <a class="hv-link hr-all" href="/projets">Voir tous les projets</a>
-  </div>
+  </header>
 
   <div class="hr-grid">
     <div class="hr-map">
@@ -37,7 +41,7 @@ const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.
       {villas.map((v, i) => (
         <li data-i={i}>
           <button type="button">
-            <span class="hr-kind">{v.kind}</span>
+            <span class="hr-kind"></span> <!-- {v.kind} --> 
             <span><span class="hr-name">{v.name}</span><span class="hr-desc">{v.desc}</span></span>
           </button>
         </li>
@@ -100,7 +104,7 @@ const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.
   });
   svg.innerHTML = html;
   // names go in with textContent (safe: never interpreted as HTML)
-  svg.querySelectorAll('.hr-city').forEach((t, i) => (t.textContent = villas[i].name));
+  /*svg.querySelectorAll('.hr-city').forEach((t, i) => (t.textContent = villas[i].name));*/
 
   /* ---------- 2. Active villa: dot + list row + photo preview ---------- */
   const dots = [...svg.querySelectorAll<SVGGElement>('.hr-dot')];

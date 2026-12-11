@@ -31,7 +31,7 @@
   position: absolute;
   left: clamp(22px, 5vw, 80px);
   bottom: clamp(36px, 8vh, 90px);
-  width: clamp(200px, 26vw, 400px);
+  width: clamp(100px, 22vw, 400px);
   aspect-ratio: 5600 / 4320;
   pointer-events: none;
 }
@@ -45,7 +45,12 @@
 }
 .hv-hero-title {
   margin: 0;
-  font: italic 300 clamp(48px, 6.2vw, 100px)/.98 var(--hv-serif);
+  /* font: italic 300 clamp(48px, 6.2vw, 100px)/.98 var(--hv-serif); */
+  font-family: 'Philosopher', serif;
+  font-size: clamp(3rem, 4vw, 2.5rem);
+  font-weight: 300;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--hv-ivory);
 }
 /* Each word sits in a box that hides what overflows: the "mask" for the entrance */
@@ -53,7 +58,7 @@
 .hv-hero-title .hv-w > span { display: inline-block; }
 .hv-hero-desc {
   margin: 20px 0 0;
-  max-width: 40ch;
+  max-width: 45ch;
   font-size: 14px;
   line-height: 1.75;
   color: #d6cec0;

@@ -9,17 +9,10 @@
 }
 .hr .hv-label { color: var(--hv-oxblood); }
 .hr .hv-link { color: #141312; }
-.hr .hv-link::after { background: var(--hv-oxblood); }
-
-.hr-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 30px;
-  margin-bottom: clamp(36px, 7vh, 70px);
-}
-.hr-title { margin: 0; max-width: 18ch; font: 300 clamp(38px, 4.6vw, 72px)/1.05 var(--hv-serif); }
-.hr-title em { font-style: italic; color: var(--hv-oxblood); }
+.hr .hv-link::after { background: var(--hv-gold); }
+/* The shared section head, in its light version */
+.hr .hv-title { color: #141312; }
+.hr .hv-head-text p { color: #5b544a; }
 
 .hr-grid {
   display: grid;
@@ -50,7 +43,7 @@
   width: min(46%, 240px);
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid var(--hv-oxblood);
+  border-bottom: 2px solid var(--hv-oxblood);
   box-shadow: 0 20px 50px rgba(20, 19, 18, .25);
   pointer-events: none;
   opacity: 0;
@@ -62,8 +55,8 @@
 
 /* ---------- The list ---------- */
 .hr-list { list-style: none; margin: 0; padding: 0; }
-.hr-list li { border-top: 1px solid rgba(20, 19, 18, .14); }
-.hr-list li:last-child { border-bottom: 1px solid rgba(20, 19, 18, .14); }
+.hr-list li { border-top: 0px solid rgba(20, 19, 18, .14); }
+.hr-list li:last-child { border-bottom: 0px solid rgba(20, 19, 18, .14); }
 .hr-list button {
   width: 100%;
   display: grid;
@@ -78,13 +71,13 @@
   opacity: .4;
   transition: opacity .4s var(--hv-ease), padding .4s var(--hv-ease);
 }
-.hr-list li.is-active button { opacity: 1; padding-left: 12px; }
-.hr-kind { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--hv-oxblood); }
-.hr-name { display: block; font: 300 clamp(26px, 2.4vw, 36px)/1.1 var(--hv-serif); }
+.hr-list li.is-active button { opacity: 1; padding-left: 0px; }
+.hr-kind { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--hv-gold); }
+.hr-name { display: block; font: 400 20px var(--hv-sans); letter-spacing: .2em; text-transform: uppercase; }
 .hr-desc { display: block; margin-top: 4px; font-size: 13px; line-height: 1.5; color: #6b6358; }
 
 @media (max-width: 799px) {
-  .hr-head, .hr-grid { grid-template-columns: minmax(0, 1fr); }
+  .hr-grid { grid-template-columns: minmax(0, 1fr); }
   .hr-map { max-height: 70vh; }
   .hr-list button { grid-template-columns: 80px minmax(0, 1fr); }
 }

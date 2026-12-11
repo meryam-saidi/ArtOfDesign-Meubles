@@ -80,6 +80,10 @@ const links = [
   const anchor = document.querySelector<HTMLElement>('[data-logo-anchor]');
   let logoProgress = 1; // 0 = big in the hero, 1 = small in the slot (pages without anchor: always 1)
 
+  // The header bar appears once the logo has docked (home) or as soon as we scroll (other pages)
+  const header = document.querySelector<HTMLElement>('.hh-header')!;
+  const setSolid = (on: boolean) => header.classList.toggle('is-solid', on);
+
   if (anchor) {
     logoProgress = 0;
 
@@ -106,6 +110,7 @@ const links = [
       // progress: how far the line has travelled from its start to the slot's bottom
       const p = gsap.utils.clamp(0, 1, (lineAtTop - line) / (lineAtTop - s.bottom));
       logoProgress = p;
+      setSolid(p >= 1);
       const e = easeSize(p);
 
       const width = lerp(a.width, s.width, e);    // big → small
@@ -130,6 +135,12 @@ const links = [
       gsap.from(logo.querySelectorAll('.hh-lg-mono'), { opacity: 0, y: 500, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
       gsap.from(logo.querySelectorAll('.hh-lg-txt'), { opacity: 0, duration: 1.2, ease: 'power2.out', stagger: 0.03, delay: 0.7 });
     }
+  }
+
+  if (!anchor) {
+    const onScroll = () => setSolid(window.scrollY > 10);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
   }
 
   window.addEventListener('resize', () => {

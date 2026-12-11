@@ -32,14 +32,15 @@
 .hf-col { position: absolute; top: 0; }
 .hf-col h3 {
   margin: 0 0 14px;
+  padding-left: 16px;
   font: 400 10px/1 var(--hv-sans);
   letter-spacing: .3em;
   text-transform: uppercase;
   color: var(--hv-gold);
 }
-.hf-col a { display: block; color: var(--hv-grey); text-decoration: none; font-size: 14px; line-height: 2.1; }
+.hf-col a { display: block; padding-left: 16px; color: var(--hv-grey); text-decoration: none; font-size: 14px; line-height: 2.1; }
 .hf-col a:hover { color: var(--hv-ivory); }
-
+ 
 .hf-bottom {
   display: flex;
   justify-content: space-between;
