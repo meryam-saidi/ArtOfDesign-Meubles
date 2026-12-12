@@ -43,75 +43,85 @@ body.home-v2 {
   margin: 0 0 18px;
 }
 
-/* ---------- Main button: thin gold border, gold fill rising on hover ---------- */
+/* ---------- Main button: "les coins" ----------
+   Only the 4 corners of the frame are drawn (like the marks on an architect's
+   plan). On hover, the corners grow until they meet and close the frame.
+
+   How: no border at all. We paint 8 thin gold lines with background gradients
+   (2 per corner: one horizontal, one vertical) and change their LENGTH.
+   --hv-corner is that length. Normally a CSS variable can't be animated,
+   but @property tells the browser "it's a length", so it can transition. */
+@property --hv-corner {
+  syntax: '<length-percentage>';
+  inherits: false;
+  initial-value: 10px;
+}
+
 .home-v2 .hv-btn {
+  --hv-corner: 10px;
+  --hv-c: var(--hv-gold);
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 14px;
-  min-height: 52px;
-  padding: 0 28px;
+  min-height: 50px;
+  padding: 0 30px;
   font: 400 11px/1 var(--hv-sans);
-  letter-spacing: .26em;
+  letter-spacing: .24em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--hv-gold-hi);
-  border: 1px solid rgba(193, 168, 112, .7);
-  overflow: hidden;
-  isolation: isolate;               /* keeps the ::before fill BEHIND the text */
-  transition: color .5s var(--hv-ease), border-color .5s var(--hv-ease);
+  border: 0;
+  background:
+    /* top-left */
+    linear-gradient(var(--hv-c), var(--hv-c)) top left / var(--hv-corner) 1px,
+    linear-gradient(var(--hv-c), var(--hv-c)) top left / 1px var(--hv-corner),
+    /* top-right */
+    linear-gradient(var(--hv-c), var(--hv-c)) top right / var(--hv-corner) 1px,
+    linear-gradient(var(--hv-c), var(--hv-c)) top right / 1px var(--hv-corner),
+    /* bottom-left */
+    linear-gradient(var(--hv-c), var(--hv-c)) bottom left / var(--hv-corner) 1px,
+    linear-gradient(var(--hv-c), var(--hv-c)) bottom left / 1px var(--hv-corner),
+    /* bottom-right */
+    linear-gradient(var(--hv-c), var(--hv-c)) bottom right / var(--hv-corner) 1px,
+    linear-gradient(var(--hv-c), var(--hv-c)) bottom right / 1px var(--hv-corner);
+  background-repeat: no-repeat;
+  background-color: transparent;
+  transition: --hv-corner .6s var(--hv-ease), color .4s var(--hv-ease);
 }
-.home-v2 .hv-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--hv-gold);
-  transform: translateY(101%);      /* hidden just under the button */
-  transition: transform .55s var(--hv-ease);
-} 
+/* 50% from each corner = the lines meet in the middle → a full frame */
 .home-v2 .hv-btn:hover,
-.home-v2 .hv-btn:focus-visible { color: var(--hv-void); border-color: var(--hv-gold); }
-.home-v2 .hv-btn:hover::before,
-.home-v2 .hv-btn:focus-visible::before { transform: none; }
+.home-v2 .hv-btn:focus-visible { --hv-corner: 50%; color: var(--hv-ivory); }
 
-/* The little arrow inside the button, drawn with CSS */
-.home-v2 .hv-btn .hv-arr { width: 22px; height: 1px; background: currentColor; position: relative; }
-.home-v2 .hv-btn .hv-arr::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  top: -3px;
-  width: 7px;
-  height: 7px;
-  border-top: 1px solid currentColor;
-  border-right: 1px solid currentColor;
-  transform: rotate(45deg);
-}
+/* The old arrow is not part of this style: we keep it in the HTML but hide it */
+.home-v2 .hv-btn .hv-arr { display: none; }
 
-/* ---------- Secondary action: text with an underline that slides away on hover ---------- */
+/* ---------- Secondary action: a small gold dot before the text ---------- */
 .home-v2 .hv-link {
   position: relative;
-  display: inline-block;
-  padding: 18px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
   font: 400 11px/1 var(--hv-sans);
-  letter-spacing: .26em;
+  letter-spacing: .24em;
   text-transform: uppercase;
   text-decoration: none;
   color: var(--hv-ivory);
+  transition: color .4s var(--hv-ease);
 }
-.home-v2 .hv-link::after {
+.home-v2 .hv-link::before {
   content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10px;
-  height: 1px;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
   background: var(--hv-gold);
-  transform-origin: right;
   transition: transform .5s var(--hv-ease);
 }
-.home-v2 .hv-link:hover::after { transform: scaleX(0); }
+/* on hover the dot grows a little and the text turns gold */
+.home-v2 .hv-link:hover { color: var(--hv-gold-hi); }
+.home-v2 .hv-link:hover::before { transform: scale(2.2); }
 
 /* Keyboard users still see where they are */
 .home-v2 a:focus-visible,

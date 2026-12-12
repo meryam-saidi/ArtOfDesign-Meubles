@@ -9,7 +9,8 @@
 }
 .hr .hv-label { color: var(--hv-oxblood); }
 .hr .hv-link { color: #141312; }
-.hr .hv-link::after { background: var(--hv-gold); }
+.hr .hv-link::before { background: var(--hv-gold); }
+.hr .hv-link:hover { color: var(--hv-oxblood); } /* gold text would be too pale on ivory */
 /* The shared section head, in its light version */
 .hr .hv-title { color: #141312; }
 .hr .hv-head-text p { color: #5b544a; }

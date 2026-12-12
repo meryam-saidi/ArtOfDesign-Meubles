@@ -1,16 +1,40 @@
 ---
 /**
- * Contact.astro — contact section of the redesign (oxblood background).
- * Same form as the old Contact.astro (same Formspree address, same field names),
- * so the requests arrive exactly like before. The old components/Contact.astro is untouched.
+ * Contact.astro — contact section of the new site.
+ * Model: the shared head (title left, text right), then a dark map of our showroom
+ * area with a glowing gold pin + card, and the oxblood form panel placed on the map
+ * like the reference: a bit inside from the left, sticking out above the map's top edge.
+ *
+ * The map is our own SVG drawing (ShowroomMap.astro): no Google script, a few KB,
+ * it never catches the scroll. The link in the card opens the real Google Maps.
+ *
+ * Same Formspree address and field names as the old form, so requests arrive as before.
+ * In Tunisia we call people back: the phone is required, the email is optional.
  */
 import '../../styles/sections/contact.css';
+import ShowroomMap from './ShowroomMap.astro';
 
 const FORM_ACTION = 'https://formspree.io/f/xykqlqjo';
-const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d10.1620527!3d36.6714608!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd3b9dd89a8567%3A0x5a652ae19dc72053!2sArt%20of%20Design!5e0!3m2!1sfr!2stn!4v1782305828017!5m2!1sfr!2stn';
+// Opens our showroom (the "Art of Design" place) in Google Maps — on a phone, in the Maps app
+const MAP_LINK = 'https://www.google.com/maps?cid=6513659584564371539';
+
+// "value" = what Formspree receives (same values as the old dropdown)
+const projectTypes = [
+  { label: 'Cuisine', value: 'Cuisine sur mesure' },
+  { label: 'Dressing', value: 'Dressing sur mesure' },
+  { label: 'Kits', value: 'Mobilier / Kit' },
+  { label: 'Autre', value: 'Autre' },
+];
+
+const socials = [
+  { label: 'Instagram', href: 'https://www.instagram.com/art_of_design_meubles' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@art.ofdesign.meuble' },
+  { label: 'Facebook', href: 'https://www.facebook.com/ArtofDesignMeuble' },
+];
 ---
 
 <section id="contact" class="hc" aria-label="Contact">
+  <!-- Same opening as the other sections: title on the left, paragraph on the right -->
   <header class="hv-head hc-head">
     <h2 class="hv-title">Et si nous imaginions la suite ensemble ?</h2>
     <div class="hv-head-text">
@@ -22,53 +46,72 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
     </div>
   </header>
 
-  <div class="hc-grid">
-    <form class="hc-form" id="hcForm" action={FORM_ACTION} method="POST" novalidate>
-      <div class="hc-field">
-        <label for="hcNom">Prénom & nom</label>
-        <input id="hcNom" name="nom" autocomplete="name" required />
-        <p class="hc-err" data-for="hcNom"></p>
-      </div>
-      <div class="hc-field">
-        <label for="hcEmail">Email</label>
-        <input id="hcEmail" name="email" type="email" autocomplete="email" required />
-        <p class="hc-err" data-for="hcEmail"></p>
-      </div>
-      <div class="hc-field">
-        <label for="hcTel">Téléphone</label>
-        <input id="hcTel" name="telephone" type="tel" autocomplete="tel" />
-      </div>
-      <div class="hc-field">
-        <label for="hcCat">Type de projet</label>
-        <select id="hcCat" name="categorie">
-          <option value="">Sélectionner…</option>
-          <option>Cuisine sur mesure</option>
-          <option>Dressing sur mesure</option>
-          <option value="Mobilier / Kit">Kits</option>
-          <option>Autre</option>
-        </select>
-      </div>
-      <div class="hc-field hc-full">
-        <label for="hcMsg">Votre projet</label>
-        <textarea id="hcMsg" name="message" placeholder="Votre espace, vos envies, votre budget indicatif…"></textarea>
-      </div>
-      <div class="hc-full">
-        <button class="hv-btn hc-send" type="submit">Envoyer ma demande <span class="hv-arr"></span></button>
-      </div>
-      <p class="hc-status hc-full" id="hcStatus" role="status"></p>
-    </form>
+  <!-- Then the map + the form panel (like the reference design) -->
+  <div class="hc-stage">
+    <!-- 1. The map (decoration: the link in the pin card gives the real one) -->
+    <div class="hc-map" aria-hidden="true">
+      <ShowroomMap />
+    </div>
 
-    <div class="hc-side">
-      <div class="hc-map">
-        <iframe src={MAP_SRC} title="Art of Design sur Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    <!-- 2. The glowing pin + its card -->
+    <div class="hc-pin">
+      <span class="hc-dot" aria-hidden="true"></span>
+      <div class="hc-card">
+        <strong>Art of Design · Showroom</strong>
+        <p>Tunis, Tunisie · Lun – Sam, 9h – 18h</p>
+        <a class="hv-link" href={MAP_LINK} target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a>
       </div>
-      <div class="hc-info">
-        <strong>Showroom</strong>
-        <p>Tunis, Tunisie<br />Lun – Sam, 9h – 18h</p>
-      </div>
-      <div class="hc-info">
-        <strong>Contact</strong>
-        <p><a href="tel:+21652205530">+216 52 205 530</a><br /><a href="mailto:contact@artofdesign.tn">contact@artofdesign.tn</a></p>
+    </div>
+
+    <!-- 3. The oxblood panel with the form -->
+    <div class="hc-panel">
+      <h3 class="hc-panel-title">Envoyez-nous un message</h3>
+
+      <form class="hc-form" id="hcForm" action={FORM_ACTION} method="POST" novalidate>
+        <div class="hc-field hc-half">
+          <label for="hcNom">Prénom & nom</label>
+          <input id="hcNom" name="nom" autocomplete="name" required />
+          <p class="hc-err" data-for="hcNom"></p>
+        </div>
+        <div class="hc-field hc-half">
+          <label for="hcTel">Téléphone</label>
+          <input id="hcTel" name="telephone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+216 …" required />
+          <p class="hc-err" data-for="hcTel"></p>
+        </div>
+        <div class="hc-field">
+          <label for="hcEmail">Email <span class="hc-opt">(facultatif)</span></label>
+          <input id="hcEmail" name="email" type="email" autocomplete="email" />
+          <p class="hc-err" data-for="hcEmail"></p>
+        </div>
+
+        <!-- Project type as chips: real radio buttons, styled as small tags -->
+        <fieldset class="hc-chips">
+          <legend>Votre projet</legend>
+          {projectTypes.map((p) => (
+            <label class="hc-chip">
+              <input type="radio" name="categorie" value={p.value} />
+              <span>{p.label}</span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div class="hc-field">
+          <label for="hcMsg">Votre message</label>
+          <textarea id="hcMsg" name="message" rows="3" placeholder="Votre espace, vos envies…"></textarea>
+        </div>
+
+        <div class="hc-actions">
+          <button class="hv-btn hc-send" type="submit">Être rappelé</button>
+          <span class="hc-note">Nous vous appelons sous 48 h.</span>
+        </div>
+        <p class="hc-status" id="hcStatus" role="status"></p>
+      </form>
+
+      <!-- Direct contact + socials (in Tunisia, many people prefer to DM) -->
+      <div class="hc-direct">
+        <a href="tel:+21652205530">+216 52 205 530</a>
+        <span class="hc-sep" aria-hidden="true"></span>
+        {socials.map((s) => <a href={s.href} target="_blank" rel="noopener noreferrer">{s.label}</a>)}
       </div>
     </div>
   </div>
@@ -79,53 +122,81 @@ const MAP_SRC = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3196.2!2d
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
   gsap.registerPlugin(ScrollTrigger);
 
-  /* ---------- Entrance ---------- */
+  /* ---------- Entrance: the map fades in, the panel rises, the pin pops ---------- */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gsap.from('.hc-head > *', {
-      y: 50, opacity: 0, stagger: 0.12, duration: 1.2, ease: 'power3.out',
-      scrollTrigger: { trigger: '.hc', start: 'top 70%' },
+      y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
+      scrollTrigger: { trigger: '.hc', start: 'top 75%' },
     });
-    gsap.from('.hc-form > *, .hc-side > *', {
-      y: 30, opacity: 0, stagger: 0.06, duration: 0.9, ease: 'power2.out',
-      scrollTrigger: { trigger: '.hc-grid', start: 'top 80%' },
-    });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.hc-stage', start: 'top 75%' } });
+    // the avenues draw themselves (dashoffset 1 → 0, thanks to pathLength="1"), then the pin pops
+    tl.from('.hc-map', { opacity: 0, duration: 1, ease: 'power2.out' })
+      .from('.hc-panel', { y: 60, opacity: 0, duration: 1.1, ease: 'power3.out' }, 0.2)
+      .from('.hc-avenues path, .hc-round', { strokeDashoffset: 1, duration: 1.8, ease: 'power2.inOut', stagger: 0.08 }, 0.3)
+      .from('.hc-pin', { opacity: 0, y: 14, duration: 0.8, ease: 'power2.out' }, 1.6);
   }
+
+  /* ---------- Pin: glued to the roundabout drawn in the map ----------
+     The SVG is cropped differently on each screen size ("slice"), so the roundabout
+     moves. We read where the invisible #hcShowroom circle is on screen and put the
+     pin there (in px, relative to the stage). Again on every resize. */
+  const stage = document.querySelector<HTMLElement>('.hc-stage')!;
+  const pin = document.querySelector<HTMLElement>('.hc-pin')!;
+  const spot = document.getElementById('hcShowroom')!;
+  const placePin = () => {
+    const s = stage.getBoundingClientRect();
+    const p = spot.getBoundingClientRect();
+    pin.style.left = p.left + p.width / 2 - s.left + 'px';
+    pin.style.top = p.top + p.height / 2 - s.top + 'px';
+
+    // on small screens the card could go out of the map: we slide it back inside
+    // (--hc-shift), and its little triangle slides the other way to keep pointing at the pin
+    const card = pin.querySelector<HTMLElement>('.hc-card')!;
+    card.style.setProperty('--hc-shift', '0px');
+    const c = card.getBoundingClientRect();
+    const margin = 12;
+    let shift = 0;
+    if (c.right > s.right - margin) shift = s.right - margin - c.right;
+    if (c.left + shift < s.left + margin) shift = s.left + margin - c.left;
+    card.style.setProperty('--hc-shift', shift + 'px');
+  };
+  placePin();
+  new ResizeObserver(placePin).observe(stage);
 
   /* ---------- Form: we check it, then send it without leaving the page ---------- */
   const form = document.getElementById('hcForm') as HTMLFormElement;
   const status = document.getElementById('hcStatus')!;
   const btn = form.querySelector<HTMLButtonElement>('.hc-send')!;
-
+  const val = (id: string) => (form.querySelector('#' + id) as HTMLInputElement).value.trim();
   const showError = (id: string, msg: string) => {
     const el = form.querySelector(`[data-for="${id}"]`);
     if (el) el.textContent = msg;
   };
   // the error disappears as soon as we type again
-  form.querySelectorAll('input').forEach((inp) =>
-    inp.addEventListener('input', () => showError(inp.id, ''))
-  );
+  form.querySelectorAll('input').forEach((inp) => inp.addEventListener('input', () => showError(inp.id, '')));
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    // 1. Check the required fields ourselves (clear messages, in French)
-    const nom = (form.querySelector('#hcNom') as HTMLInputElement).value.trim();
-    const email = (form.querySelector('#hcEmail') as HTMLInputElement).value.trim();
+    // 1. Checks: name + phone required (8 digits minimum), email only if filled
     let ok = true;
-    if (!nom) { showError('hcNom', 'Indiquez votre nom'); ok = false; }
-    if (!email) { showError('hcEmail', 'Indiquez votre email'); ok = false; }
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('hcEmail', 'Email invalide'); ok = false; }
+    if (!val('hcNom')) { showError('hcNom', 'Indiquez votre nom'); ok = false; }
+    const digits = val('hcTel').replace(/\D/g, '');   // keep only the numbers
+    if (!digits) { showError('hcTel', 'Indiquez votre numéro'); ok = false; }
+    else if (digits.length < 8) { showError('hcTel', 'Numéro incomplet'); ok = false; }
+    const email = val('hcEmail');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showError('hcEmail', 'Email invalide'); ok = false; }
     if (!ok) return;
 
-    // 2. Send to Formspree (same as the old form)
+    // 2. Send to Formspree
     btn.disabled = true;
-    status.className = 'hc-status hc-full';
-    status.textContent = 'Transmission de votre projet…';
+    status.className = 'hc-status';
+    status.textContent = 'Envoi en cours…';
     try {
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
       if (res.ok) {
         status.classList.add('is-ok');
-        status.textContent = 'Votre message a bien été transmis. Notre équipe vous répondra sous 48 heures.';
+        status.textContent = 'Merci ! Nous vous appelons très vite.';
         form.reset();
       } else {
         status.classList.add('is-err');
