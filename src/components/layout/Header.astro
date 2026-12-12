@@ -4,7 +4,8 @@
  *  - an empty "slot" top-left = where the logo lives once we scrolled;
  *  - the logo itself (fixed), which can start big somewhere else on the page
  *    (see sections/Hero.astro: the element with [data-logo-anchor]) and travel to the slot;
- *  - the "Menu" button and the full-screen DIAGONAL menu.
+ *  - the "Menu" button and the menu: the whole site slides to the LEFT and
+ *    uncovers the menu, which waits underneath on the right.
  */
 import Logo from './Logo.astro';
 import '../../styles/layout/header.css';
@@ -28,10 +29,16 @@ const links = [
     <span class="hh-bars" aria-hidden="true"></span>
   </button>
 </header>
+<!-- The frosted bar lives OUTSIDE the header on purpose: the menu button uses
+     mix-blend-mode, which stops a blur placed inside the header from seeing the page. -->
+<div class="hh-bar" aria-hidden="true"></div>
 
 <a id="hhLogo" class="hh-logo" href="/v2" aria-label="Art of Design — accueil">
   <Logo />
 </a>
+
+<!-- Dark veil over the strip of the site that stays visible; a click on it closes the menu -->
+<div id="hhScrim" class="hh-scrim" aria-hidden="true"></div>
 
 <div id="hhMenu" class="hh-menu" aria-hidden="true">
   <nav class="hh-menu-nav" aria-label="Menu principal">
@@ -149,24 +156,31 @@ const links = [
   });
 
   /* ======================================================================
-     2. THE DIAGONAL MENU
-     Opening: the page slides down-right on a diagonal, and the menu is
-     revealed by a diagonal edge sweeping from the top-left corner.
-     clip-path: polygon(A, B, C) = we only show the triangle A-B-C.
-     Closed: the 3 points are on the corner (nothing visible).
-     Open: B runs far along the top edge, C far down the left edge →
-     the diagonal B-C sweeps across the whole screen.
+     2. THE MENU — the site slides to the left
+     The menu is ALWAYS there, under the page (lower z-index), on the right.
+     Opening = we move #hhPage to the left, so the menu appears where the page was.
+     A strip of the site stays visible on the left, darkened by the "scrim";
+     clicking that strip closes the menu.
      ====================================================================== */
   const menu = document.getElementById('hhMenu')!;
   const btn = document.getElementById('hhMenuBtn')!;
   const label = document.getElementById('hhMenuLabel')!;
+  const scrim = document.getElementById('hhScrim')!;
 
-  const menuTl = gsap.timeline({ paused: true, defaults: { ease: 'expo.inOut' } })
+  // how much of the screen the page slides away (in %): 60% on big screens,
+  // more on phones, otherwise the menu would be too narrow to read
+  const push = () => (window.innerWidth < 700 ? 82 : 60);
+
+  // The menu's own entrance (links + side info). The page movement is done
+  // separately in open/close, because its distance depends on the screen size.
+  const menuTl = gsap.timeline({ paused: true })
     .set(menu, { visibility: 'visible' })
-    .to(menu, { clipPath: 'polygon(0% 0%, 220% 0%, 0% 220%)', duration: 1.1 }, 0.05)
-    .from('.hh-menu-nav a', { y: 60, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, 0.45)
-    .from('.hh-menu-side', { opacity: 0, duration: 0.6 }, 0.7);
-  if (page) menuTl.to(page, { x: '14vw', y: '70vh', rotate: -6, opacity: 0.35, duration: 1.1 }, 0);
+    .from('.hh-menu-nav a', { x: 80, opacity: 0, duration: 0.9, stagger: 0.06, ease: 'expo.out' }, 0.35)
+    .from('.hh-menu-side', { opacity: 0, x: 40, duration: 0.8, ease: 'expo.out' }, 0.6);
+
+  // The scrim is as wide as the screen and moves WITH the page (same xPercent),
+  // so it always covers exactly the part of the site that's still visible.
+  const both = page ? [page, scrim] : [scrim];
 
   const isOpen = () => document.body.classList.contains('hh-menu-open');
 
@@ -176,6 +190,9 @@ const links = [
     menu.setAttribute('aria-hidden', 'false');
     label.textContent = 'Fermer';
     lenis()?.stop();
+    // xPercent = % of the element's own width (= the screen's width) → -60 = 60% to the left
+    gsap.to(both, { xPercent: -push(), duration: 1.1, ease: 'expo.inOut', overwrite: 'auto' });
+    gsap.to(scrim, { autoAlpha: 1, duration: 0.9, ease: 'power2.out', delay: 0.15, overwrite: 'auto' });
     // if the logo is still big (top of the home), we hide it behind the menu
     if (logoProgress < 0.95) gsap.to(logo, { autoAlpha: 0, duration: 0.4 });
     menuTl.timeScale(1).play();
@@ -187,7 +204,11 @@ const links = [
     btn.setAttribute('aria-expanded', 'false');
     menu.setAttribute('aria-hidden', 'true');
     label.textContent = 'Menu';
-    menuTl.timeScale(1.4).reverse();   // same animation, backwards and a bit faster
+    menuTl.timeScale(1.6).reverse();   // links leave, backwards and a bit faster
+    gsap.to(scrim, { autoAlpha: 0, duration: 0.6, overwrite: 'auto' });
+    // the page comes back; at the end we remove its transform completely
+    // (a transform left on #hhPage could disturb the "position: fixed" things inside it)
+    gsap.to(both, { xPercent: 0, duration: 0.8, ease: 'expo.inOut', overwrite: 'auto', clearProps: 'transform' });
     gsap.to(logo, { autoAlpha: 1, duration: 0.6, delay: 0.5 });
     lenis()?.start();
   }
@@ -195,6 +216,12 @@ const links = [
   btn.addEventListener('click', () => (isOpen() ? closeMenu() : openMenu()));
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isOpen()) { closeMenu(); btn.focus(); }
+  });
+  // A click on the darkened strip of the site closes the menu
+  scrim.addEventListener('click', closeMenu);
+  // If the screen is resized while the menu is open, we keep the right distance
+  window.addEventListener('resize', () => {
+    if (isOpen()) gsap.set(both, { xPercent: -push() });
   });
   // Clicking a link inside the menu closes it first
   menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { if (isOpen()) closeMenu(); }));

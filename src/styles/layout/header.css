@@ -22,24 +22,25 @@
 
 /* ---------- The bar behind the header ----------
    Invisible on the hero (the video stays clean). Once the logo has docked,
-   the script adds .is-solid: a dark, slightly see-through "frosted glass" bar
+   the script adds .is-solid: a transparent "frosted glass" bar
    fades in, so the logo never sits directly on top of the page content. */
-.hh-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;                       /* behind the header's children */
-  background: rgba(11, 11, 12, .72);
-  -webkit-backdrop-filter: blur(14px);
-          backdrop-filter: blur(14px); /* blurs what scrolls under the bar */
-  /*border-bottom: 1px solid rgba(193, 168, 112, .14);*/
+.hh-bar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 88px;
+  z-index: 49;                       /* just under the header */
+  /* almost transparent: what we see is mostly the page itself, blurred */
+  background: rgba(11, 11, 12, .18);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+          backdrop-filter: blur(16px) saturate(140%);
   opacity: 0;
   transition: opacity .5s var(--hv-ease);
   pointer-events: none;
 }
-.hh-header.is-solid::before { opacity: 1; }
+/* the bar is the header's next sibling, so "~" lets the header's class drive it */
+.hh-header.is-solid ~ .hh-bar { opacity: 1; }
 /* when the menu is open, the menu itself is the background */
-.hh-menu-open .hh-header::before { opacity: 0; }
+.hh-menu-open .hh-header ~ .hh-bar { opacity: 0; }
 
 /* ---------- The logo (fixed, moved with transforms by the script) ---------- */
 .hh-logo {
@@ -85,44 +86,48 @@
 .hh-menu-open .hh-bars::before { transform: translateY(4px) rotate(18deg); }
 .hh-menu-open .hh-bars::after { transform: translateY(-4px) rotate(-18deg); left: 0; }
 
-/* ---------- Diagonal menu ---------- */
+/* ---------- Menu (uncovered when the site slides left) ----------
+   It sits UNDER the page (z-index 0 vs 1 for #hhPage) and fills the screen,
+   but its content is pushed into the right 60% — the part the page uncovers. */
 .hh-menu {
   position: fixed;
   inset: 0;
-  z-index: 40;
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  align-items: end;
-  gap: 40px;
-  padding: 120px clamp(22px, 6vw, 96px) clamp(32px, 6vh, 64px);
+  z-index: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;          /* links + info sit at the bottom */
+  gap: 48px;
+  padding: 120px clamp(22px, 5vw, 80px) clamp(32px, 6vh, 64px) calc(40vw + clamp(28px, 4vw, 64px));
   background: var(--hv-oxblood-deep);
-  clip-path: polygon(0 0, 0 0, 0 0);  /* closed: a triangle of size zero */
-  visibility: hidden;
+  visibility: hidden;                /* GSAP shows it when we open */
   overflow-y: auto;
 }
-/* A thin gold diagonal crossing the menu, to echo the movement */
-.hh-menu::after {
-  content: "";
-  position: absolute;
-  left: -10%;
-  top: 0;
-  width: 140%;
-  height: 1px;
-  background: rgba(193, 168, 112, .35);
-  transform-origin: 0 0;
-  transform: rotate(32deg);
-  pointer-events: none;
+
+/* The dark veil over the part of the site that stays visible on the left.
+   Same size as the screen; the script slides it together with the page. */
+.hh-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2;                        /* above the page, under the header and the logo */
+  background: rgba(11, 11, 12, .55);
+  box-shadow: 30px 0 60px rgba(0, 0, 0, .45); /* soft shadow on the page's edge */
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
 }
+
 .hh-menu-nav { display: flex; flex-direction: column; }
 .hh-menu-nav a {
   display: grid;
   grid-template-columns: 132px auto;  /* small label column + big word */
   align-items: baseline;
   justify-self: start;
-  font: 300 clamp(30px, 4.6vw, 68px)/1.1 var(--hv-serif);
+  font: 300 clamp(28px, 3.4vw, 52px)/1.15 var(--hv-serif);
   color: var(--hv-ivory);
   text-decoration: none;
-  transition: color .4s var(--hv-ease), transform .5s var(--hv-ease);
+  /* we animate "translate" (not "transform") on hover: GSAP uses "transform" for the
+     entrance, and a CSS transition on the same property made GSAP read wrong values */
+  transition: color .4s var(--hv-ease), translate .5s var(--hv-ease);
 }
 .hh-menu-nav a small {
   font: 400 10px/1 var(--hv-sans);
@@ -130,13 +135,27 @@
   text-transform: uppercase;
   color: var(--hv-gold);
 }
-.hh-menu-nav a:hover { color: var(--hv-gold-hi); transform: translateX(14px); }
+.hh-menu-nav a:hover { color: var(--hv-gold-hi); translate: 14px 0; }
 
-.hh-menu-side { color: var(--hv-grey); font-size: 14px; line-height: 1.9; }
+/* the info: 3 small blocks in a row under the links */
+.hh-menu-side {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;      /* row 1 = titles, row 2 = texts */
+  justify-content: start;
+  column-gap: clamp(28px, 4vw, 64px);
+  padding-top: 28px;
+  border-top: 1px solid rgba(193, 168, 112, .2);
+  color: var(--hv-grey);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.hh-menu-side p { margin: 0; }
 .hh-menu-side strong {
   display: block;
-  margin: 22px 0 8px;
-  font: 400 11px/1 var(--hv-sans);
+  margin: 0 0 10px;
+  font: 400 10px/1 var(--hv-sans);
   letter-spacing: .3em;
   text-transform: uppercase;
   color: var(--hv-gold);
@@ -146,13 +165,16 @@
 .hh-socials { display: flex; gap: 18px; flex-wrap: wrap; }
 
 /* The page wrapper is what the menu pushes away */
-#hhPage { position: relative; z-index: 1; background: var(--hv-void); transform-origin: 0 0; }
+#hhPage { position: relative; z-index: 1; background: var(--hv-void); }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 699px) {
-  .hh-header { height: 72px; }
+  .hh-header, .hh-bar { height: 72px; }
   .hh-logo-slot { width: 56px; height: 43px; }
-  .hh-menu { grid-template-columns: minmax(0, 1fr); padding-top: 100px; }
-  .hh-menu-nav a { grid-template-columns: 108px auto; }
+  /* the page slides 82% here → the menu's content starts after the 18% strip */
+  .hh-menu { padding: 100px 22px 32px calc(18vw + 22px); }
+  /* small label above the word, the column is too narrow for both side by side */
+  .hh-menu-nav a { display: block; margin-bottom: 10px; }
+  .hh-menu-nav a small { display: block; margin-bottom: 4px; }
   .hh-menu-side { display: none; }
 }
