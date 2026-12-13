@@ -1,0 +1,51 @@
+---
+/**
+ * /v2/cuisines-infos — redesigned "Guide des formes" of the cuisines.
+ * Same texts as the old page (src/pages/cuisines-infos.astro, untouched).
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ShapeGuide from '../../components/guide/ShapeGuide.astro';
+import '../../styles/catalogue/catalogue.css';   // we reuse the head, the band and the CTA styles
+
+// "Demander une étude gratuite" → the home's contact form, with "Cuisine sur mesure" ticked
+const devisHref = `/v2?${new URLSearchParams({ categorie: 'Cuisine sur mesure' })}#contact`;
+---
+
+<SiteLayout title="Bien choisir la forme de sa cuisine | Art Of Design">
+  <div class="ct">
+    <!-- head: same pattern as the catalogues -->
+    <section class="ct-top">
+      <nav class="ct-crumb" aria-label="Fil d'Ariane">
+        <a href="/v2">Accueil</a><span aria-hidden="true">/</span>
+        <a href="/v2/cuisines">Cuisines</a><span aria-hidden="true">/</span>
+        <span>Guide des formes</span>
+      </nav>
+      <header class="hv-head ct-head">
+        <h1 class="hv-title">Bien choisir la forme de sa cuisine</h1>
+        <div class="hv-head-text">
+          <p>L'implantation est la clé d'une cuisine fonctionnelle. Découvrez nos conseils pour choisir la configuration qui sublimera votre intérieur selon vos besoins.</p>
+        </div>
+      </header>
+    </section>
+
+    <ShapeGuide />
+
+    <!-- "Vous hésitez encore ?" in the oxblood band -->
+    <section class="ct-band">
+      <header class="hv-head">
+        <h2 class="hv-title">Vous hésitez encore&nbsp;?</h2>
+        <div class="hv-head-text">
+          <p>Nos experts concepteurs réalisent pour vous un plan 3D gratuit pour visualiser votre future cuisine.</p>
+          <a class="hv-btn" href={devisHref}>Demander une étude gratuite</a>
+        </div>
+      </header>
+    </section>
+  </div>
+</SiteLayout>
+
+<script>
+  import gsap from 'gsap';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.from('.ct-crumb, .ct-head > *', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
+  }
+</script>

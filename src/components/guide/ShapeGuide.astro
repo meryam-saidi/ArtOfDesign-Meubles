@@ -1,0 +1,230 @@
+---
+/**
+ * ShapeGuide.astro — "Guide des formes" of the cuisines (I, L, U, Îlot).
+ *
+ * Wide screens: the section is pinned while we scroll. On the left, a floor plan
+ * seen from above (thin gold lines, like the coast and the showroom map) redraws
+ * itself for each shape; on the right, the text of that shape. Little markers
+ * (I · L · U · Îlot) show where we are, and a click on one jumps to it.
+ * Phones: no pin — one block per shape, each with its own small plan.
+ *
+ * The texts are the ones of the old guide page (src/pages/cuisines-infos.astro).
+ */
+import '../../styles/guide/guide.css';
+
+/* ---------- The plan ----------
+   viewBox 400 × 300. The room is the same for all shapes; only the cabinets
+   change. Each cabinet is a rectangle [x, y, width, height]. */
+type Box = [number, number, number, number];
+const top: Box = [70, 50, 260, 38];        // run along the top wall
+const left: Box = [70, 88, 38, 140];       // run along the left wall
+const right: Box = [292, 88, 38, 140];     // run along the right wall
+const island: Box = [150, 160, 100, 46];   // the central island
+
+const shapes = [
+  {
+    id: 'forme-i',
+    letter: 'I',
+    title: 'La cuisine en forme de I',
+    sub: 'Linéaire',
+    image: '/images/autres/cuisine-i-info.png',
+    description: "Idéale pour les espaces étroits ou les studios, la cuisine en I concentre tous les éléments sur un seul pan de mur. C'est la solution gain de place par excellence qui offre un design épuré et minimaliste.",
+    avantages: ["Optimisation maximale de l'espace", "Coût d'installation réduit", 'Idéal pour les cuisines ouvertes'],
+    bouton: 'en forme de I',
+    boxes: [top],
+  },
+  {
+    id: 'forme-l',
+    letter: 'L',
+    title: 'La cuisine en forme de L',
+    sub: 'En angle',
+    image: '/images/autres/cuisine-l-info.png',
+    description: "C'est la disposition la plus populaire. Elle occupe deux murs adjacents, créant un angle de travail naturel. Elle permet d'intégrer facilement une table à manger au centre de la pièce.",
+    avantages: ["Respect du triangle d'activité", "S'adapte à toutes les tailles de pièces", 'Facilite la circulation'],
+    bouton: 'en forme de L',
+    boxes: [top, left],
+  },
+  {
+    id: 'forme-u',
+    letter: 'U',
+    title: 'La cuisine en forme de U',
+    sub: 'Trois murs',
+    image: '/images/autres/cuisine-u-info.png',
+    description: "Utilisant trois murs, la cuisine en U offre une surface de plan de travail généreuse et de nombreuses solutions de rangement. C'est le choix des passionnés de gastronomie qui veulent tout à portée de main.",
+    avantages: ['Volume de rangement exceptionnel', 'Grande surface de préparation', 'Espace de travail sécurisé'],
+    bouton: 'en forme de U',
+    boxes: [top, left, right],
+  },
+  {
+    id: 'ilot',
+    letter: 'Îlot',
+    title: 'La cuisine avec îlot central',
+    sub: 'Cœur de la maison',
+    image: '/images/autres/cuisine-u-info.png',
+    description: "Véritable cœur de la maison, l'îlot central apporte convivialité et modernité. Il sert à la fois de zone de préparation, de coin repas et d'espace de rangement supplémentaire.",
+    avantages: ['Design haut de gamme', 'Convivialité (cuisine spectacle)', "Polyvalence d'utilisation"],
+    bouton: 'avec îlot',
+    boxes: [top, island],
+  },
+];
+---
+
+<section class="sg" aria-label="Guide des formes de cuisine">
+  <!-- ===== Wide screens: the pinned stage ===== -->
+  <div class="sg-stage">
+    <div class="sg-left">
+      <div class="sg-plan">
+        <svg viewBox="0 0 400 300" aria-hidden="true">
+          <!-- the room: walls with a door opening at the bottom -->
+          <path class="sg-room" d="M170 250 H70 V50 H330 V250 H230" />
+          <path class="sg-door" d="M170 250 A60 60 0 0 1 230 250" />
+          {shapes.map((s, k) => (
+            <g class:list={['sg-shape', { 'is-on': k === 0 }]} data-index={k}>
+              {s.boxes.map((b) => (
+                <rect class="sg-box" x={b[0]} y={b[1]} width={b[2]} height={b[3]} pathLength="1" />
+              ))}
+            </g>
+          ))}
+        </svg>
+        
+      </div>
+
+      <!-- markers: where we are; a click jumps to a shape -->
+      <nav class="sg-marks" aria-label="Choisir une forme">
+        {shapes.map((s, k) => (
+          <button class:list={['sg-mark', { 'is-on': k === 0 }]} data-index={k}>{s.letter}</button>
+        ))}
+      </nav>
+    </div>
+
+    <div class="sg-right">
+      {shapes.map((s, k) => (
+        <article class:list={['sg-text', { 'is-on': k === 0 }]} data-index={k} aria-hidden={k === 0 ? 'false' : 'true'}>
+          <span class="sg-num">{String(k + 1).padStart(2, '0')} — {s.sub}</span>
+          <h2 class="sg-title">{s.title}</h2>
+          <p class="sg-desc">{s.description}</p>
+          <h3 class="sg-label">Points forts</h3>
+          <ul class="sg-list">
+            {s.avantages.map((a) => <li>{a}</li>)}
+          </ul>
+          <a class="hv-link" href={`/v2/cuisines#${s.id}`} tabindex={k === 0 ? 0 : -1}>Voir nos modèles {s.bouton}</a>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <!-- ===== Phones: one block per shape ===== -->
+  <div class="sg-mobile">
+    {shapes.map((s, k) => (
+      <article class="sg-block">
+        <div class="sg-plan sg-plan-small">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <path class="sg-room" d="M170 250 H70 V50 H330 V250 H230" />
+            <path class="sg-door" d="M170 250 A60 60 0 0 1 230 250" />
+            <g class="sg-shape is-on">
+              {s.boxes.map((b) => (
+                <rect class="sg-box" x={b[0]} y={b[1]} width={b[2]} height={b[3]} pathLength="1" />
+              ))}
+            </g>
+          </svg>
+        </div>
+        <img class="sg-block-photo" src={s.image} alt={s.title} loading="lazy" decoding="async" />
+        <span class="sg-num">{String(k + 1).padStart(2, '0')} — {s.sub}</span>
+        <h2 class="sg-title">{s.title}</h2>
+        <p class="sg-desc">{s.description}</p>
+        <h3 class="sg-label">Points forts</h3>
+        <ul class="sg-list">
+          {s.avantages.map((a) => <li>{a}</li>)}
+        </ul>
+        <a class="hv-link" href={`/v2/cuisines#${s.id}`}>Voir nos modèles {s.bouton}</a>
+      </article>
+    ))}
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const section = document.querySelector<HTMLElement>('.sg')!;
+  const groups = [...section.querySelectorAll<SVGGElement>('.sg-stage .sg-shape')];
+  const texts = [...section.querySelectorAll<HTMLElement>('.sg-text')];
+  const photos = [...section.querySelectorAll<HTMLImageElement>('.sg-photo img')];
+  const marks = [...section.querySelectorAll<HTMLButtonElement>('.sg-mark')];
+  const count = groups.length;
+  let current = -1;
+
+  /* ---------- Show one shape ----------
+     The cabinets "draw" themselves: each rectangle has pathLength="1", so its
+     outline goes from stroke-dashoffset 1 (hidden) to 0 (drawn), then it fills. */
+  const show = (k: number) => {
+    if (k === current) return;
+    current = k;
+    groups.forEach((g, i) => {
+      const boxes = g.querySelectorAll('.sg-box');
+      gsap.killTweensOf(boxes);
+      if (i === k) {
+        g.classList.add('is-on');
+        gsap.fromTo(boxes,
+          { strokeDashoffset: 1, fillOpacity: 0 },
+          { strokeDashoffset: 0, fillOpacity: 1, duration: reduce ? 0 : 1.1, ease: 'power2.inOut', stagger: 0.15 });
+      } else {
+        g.classList.remove('is-on');
+        gsap.to(boxes, { strokeDashoffset: 1, fillOpacity: 0, duration: reduce ? 0 : 0.4 });
+      }
+    });
+    texts.forEach((t, i) => {
+      const on = i === k;
+      t.classList.toggle('is-on', on);
+      t.setAttribute('aria-hidden', String(!on));
+      t.querySelector('a')?.setAttribute('tabindex', on ? '0' : '-1');
+    });
+    photos.forEach((p, i) => p.classList.toggle('is-on', i === k));
+    marks.forEach((m, i) => m.classList.toggle('is-on', i === k));
+  };
+
+  /* ---------- Wide screens: pin + scroll ----------
+     The stage stays in place for "count" screens of scroll; the progress
+     (0 → 1) tells which shape to show. Phones don't get the pin (CSS shows
+     the simple blocks instead). */
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    current = -1;
+    show(0);
+    const st = ScrollTrigger.create({
+      trigger: section,
+      start: 'top top',
+      end: () => '+=' + window.innerHeight * count,
+      pin: '.sg-stage',
+      // "transform" pin, like the Process section: works inside #hhPage with Lenis
+      pinType: 'transform',
+      onUpdate: (self) => show(Math.min(count - 1, Math.floor(self.progress * count))),
+    });
+
+    // a click on a marker scrolls to the middle of that shape's part
+    const onMark = (e: Event) => {
+      const k = Number((e.currentTarget as HTMLElement).dataset.index);
+      const y = st.start + (st.end - st.start) * ((k + 0.5) / count);
+      const lenis = (window as any).__lenis;
+      if (lenis) lenis.scrollTo(y, { duration: 1.2 });
+      else window.scrollTo({ top: y, behavior: 'smooth' });
+    };
+    marks.forEach((m) => m.addEventListener('click', onMark));
+
+    return () => marks.forEach((m) => m.removeEventListener('click', onMark));
+  });
+
+  /* ---------- Phones: each small plan draws itself when it appears ---------- */
+  if (!reduce) {
+    section.querySelectorAll<HTMLElement>('.sg-block').forEach((block) => {
+      gsap.fromTo(block.querySelectorAll('.sg-box'),
+        { strokeDashoffset: 1, fillOpacity: 0 },
+        {
+          strokeDashoffset: 0, fillOpacity: 1, duration: 1.1, ease: 'power2.inOut', stagger: 0.15,
+          scrollTrigger: { trigger: block, start: 'top 75%' },
+        });
+    });
+  }
+</script>

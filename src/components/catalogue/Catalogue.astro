@@ -322,6 +322,25 @@ const first = rows[0];
       });
     };
 
+    /* ---------- Coming with a filter in the address ----------
+       e.g. /v2/cuisines#forme-l (from the guide's "Voir nos modèles…" buttons):
+       we open the page with that filter already active, without animation. */
+    const fromHash = decodeURIComponent(window.location.hash.slice(1));
+    const startChip = chips.find((c) => c.dataset.filter === fromHash && fromHash !== 'all');
+    if (startChip) {
+      chips.forEach((c) => {
+        const on = c === startChip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      items.forEach((el) => { el.hidden = el.dataset.group !== fromHash; });
+      const shown = visible();
+      if (shown[0]) activate(shown[0]);
+      buildTriggers();
+      moveInk();
+      ScrollTrigger.refresh();
+    }
+
     chips.forEach((chip) => chip.addEventListener('click', () => {
       if (busy || chip.classList.contains('is-active')) return;
       chips.forEach((c) => {

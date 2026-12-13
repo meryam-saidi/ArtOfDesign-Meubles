@@ -1,0 +1,130 @@
+/* ==========================================================================
+   guide.css — "Guide des formes" (classes start with "sg-")
+   ========================================================================== */
+
+.sg { --sg-pad: clamp(20px, 5vw, 80px); color: var(--hv-ivory); }
+
+/* ---------- Wide screens: the pinned stage ---------- */
+.sg-stage {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(40px, 6vw, 110px);
+  padding: 100px var(--sg-pad) 40px;   /* top: room for the header */
+}
+.sg-mobile { display: none; }
+
+/* --- the plan --- */
+.sg-plan { position: relative; }
+.sg-plan svg { display: block; width: 100%; height: auto; max-height: 62vh; }
+.sg-room { fill: none; stroke: rgba(239, 232, 218, .35); stroke-width: 2; stroke-linejoin: round; }
+.sg-door { fill: none; stroke: rgba(239, 232, 218, .2); stroke-width: 1; stroke-dasharray: 3 4; }
+/* a cabinet: gold outline + a light gold fill (both animated by the script) */
+.sg-box {
+  fill: rgba(193, 168, 112, .14);
+  stroke: var(--hv-gold);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;               /* hidden until drawn */
+  fill-opacity: 0;
+}
+
+/* the real photo, small, over the bottom-right corner of the plan */
+.sg-photo {
+  position: absolute;
+  right: -12%;                       /* half outside the room, so the plan stays readable */
+  bottom: -20%;
+  width: 34%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #141413;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+}
+.sg-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .8s var(--hv-ease);
+}
+.sg-photo img.is-on { opacity: 1; }
+
+/* --- markers I · L · U · Îlot --- */
+.sg-marks { display: flex; gap: 10px; margin-top: clamp(70px, 12vh, 110px); }
+.sg-mark {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  background: none;
+  border: 1px solid rgba(239, 232, 218, .2);
+  font: 400 12px/1 var(--hv-sans);
+  letter-spacing: .14em;
+  color: var(--hv-grey);
+  cursor: pointer;
+  transition: color .35s var(--hv-ease), border-color .35s var(--hv-ease), background .35s var(--hv-ease);
+}
+.sg-mark:hover { color: var(--hv-ivory); border-color: var(--hv-gold); }
+.sg-mark.is-on { background: var(--hv-gold); border-color: var(--hv-gold); color: var(--hv-void); }
+
+/* --- the texts: stacked, only the current one is visible --- */
+.sg-right { position: relative; min-height: 420px; }
+.sg-text {
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-40%);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .6s var(--hv-ease), transform .8s var(--hv-ease), visibility 0s .6s;
+}
+.sg-text.is-on {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition: opacity .6s var(--hv-ease) .15s, transform .8s var(--hv-ease) .15s, visibility 0s;
+}
+
+.sg-num {
+  display: block;
+  margin-bottom: 16px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.sg-title { margin: 0 0 18px; font: 300 clamp(26px, 2.4vw, 36px)/1.15 var(--hv-serif); }
+.sg-desc { margin: 0; max-width: 46ch; font-size: 14px; line-height: 1.85; color: #cfc8bc; }
+.sg-label {
+  margin: 28px 0 12px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+.sg-list { margin: 0 0 18px; padding: 0; list-style: none; }
+.sg-list li {
+  position: relative;
+  padding: 10px 0 10px 22px;
+  border-bottom: 1px solid rgba(239, 232, 218, .1);
+  font-size: 14px;
+  color: var(--hv-ivory);
+}
+.sg-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 10px;
+  height: 1px;
+  background: var(--hv-gold);
+}
+
+/* ---------- Phones & tablets: simple blocks, no pin ---------- */
+@media (max-width: 899px) {
+  .sg-stage { display: none; }
+  .sg-mobile { display: grid; gap: 90px; padding: 20px var(--sg-pad) 0; }
+  .sg-plan-small svg { max-height: none; }
+  .sg-block-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin: 18px 0 26px; }
+}
