@@ -1,0 +1,65 @@
+---
+/**
+ * /v2/cuisine/[id] — redesigned details page of one cuisine.
+ * The model comes from the API (getCuisineById), or from src/data/cuisines.json
+ * if the API is down. The old page (src/pages/cuisine/[id].astro) is untouched.
+ */
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Details from '../../../components/details/Details.astro';
+import { cm, compositionList } from '../../../components/details/format';
+import { getCuisineByIdWithFallback, getCuisinesWithFallback } from '../../../services/catalogFallback';
+
+const formes: Record<string, string> = { I: 'Forme I', L: 'Forme L', U: 'Forme U', Ilot: 'Îlot central' };
+
+const { id } = Astro.params;
+const cuisine = await getCuisineByIdWithFallback(id ?? '');
+if (!cuisine) return Astro.redirect('/404');
+
+// photos: the main one first, then the others in their display order
+const images = [...(cuisine.images ?? [])]
+  .sort((a, b) => Number(b.estPrincipale) - Number(a.estPrincipale) || a.ordreAffichage - b.ordreAffichage)
+  .map((img) => img.url);
+
+const d = cuisine.dimensions;
+const dims = [
+  { title: 'Caisson bas', values: [{ label: 'Hauteur', value: cm(d?.hauteurCaissonBas) }, { label: 'Profondeur', value: cm(d?.profondeurCaissonBas) }] },
+  // an island has no wall cabinets (same rule as the old page)
+  ...(cuisine.forme !== 'Ilot'
+    ? [{ title: 'Caisson haut', values: [{ label: 'Hauteur', value: cm(d?.hauteurCaissonHaut) }, { label: 'Profondeur', value: cm(d?.profondeurCaissonHaut) }] }]
+    : []),
+];
+
+// "Vous aimerez aussi": up to 4 other cuisines of the same shape
+const related = (await getCuisinesWithFallback())
+  .filter((c) => c.forme === cuisine.forme && String(c.id) !== String(cuisine.id))
+  .slice(0, 4)
+  .map((c) => ({
+    href: `/v2/cuisine/${c.id}`,
+    photo: c.images?.find((i) => i.estPrincipale)?.url ?? c.images?.[0]?.url,
+    tag: formes[c.forme] ?? 'Cuisine',
+    nom: c.nom,
+    prix: c.prixInitial,
+    promo: c.reduction,
+  }));
+---
+
+<SiteLayout title={`${cuisine.nom} | Art Of Design`}>
+  <Details
+    crumb={{ label: 'Cuisines', href: '/v2/cuisines' }}
+    tag={formes[cuisine.forme] ?? 'Cuisine'}
+    nom={cuisine.nom}
+    prix={cuisine.prixInitial}
+    promo={cuisine.reduction}
+    description={cuisine.description}
+    note={cuisine.nb}
+    images={images}
+    dims={dims}
+    couleurs={(cuisine.couleurs ?? []).map((c) => ({ nom: c.nom, image: c.imagePresentationUrl, code: c.codeCouleur }))}
+    composition={compositionList(cuisine.caracteristiquesTechniques?.compositionType)}
+    caisson={cuisine.caracteristiquesTechniques?.caisson}
+    facade={cuisine.caracteristiquesTechniques?.facade}
+    compositionTitle="Ce qui compose votre cuisine"
+    devisCategorie="Cuisine sur mesure"
+    related={related}
+  />
+</SiteLayout>

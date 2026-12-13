@@ -1,0 +1,417 @@
+---
+/**
+ * Details.astro — the shared details page of one model (cuisine, dressing or kit).
+ * Each page (src/pages/v2/cuisine/[id].astro …) loads the model, prepares the
+ * info below and gives it to this component.
+ *
+ * Order on the page:
+ *   1. breadcrumb
+ *   2. split: gallery on the left | info on the right (it stays in view)
+ *        shape, name, price, description, dimensions, nuancier, note, buttons
+ *   3. composition + finitions (everything visible, no accordion)
+ *   4. "Vous aimerez aussi" — other models of the same shape
+ *   5. call to action → contact
+ *   + a full-screen viewer for the photos (lightbox)
+ */
+import '../../styles/details/product.css';
+import { shortName, prices } from './format';
+
+export interface DetailColor { nom: string; image: string; code?: string }
+export interface DetailDimGroup { title: string; values: { label: string; value: string }[] }
+export interface DetailRelated { href: string; photo?: string; tag: string; nom: string; prix: number; promo?: number }
+
+interface Props {
+  crumb: { label: string; href: string };   // "Cuisines" → /v2/cuisines
+  tag: string;                              // the shape ("Forme L")
+  nom: string;
+  prix: number;
+  promo?: number;
+  description?: string;
+  note?: string;                            // e.g. "sans plan de travail…"
+  images: string[];
+  dims: DetailDimGroup[];
+  couleurs: DetailColor[];
+  composition: string[];
+  caisson?: string;
+  facade?: string;
+  compositionTitle: string;                 // "Ce qui compose votre cuisine"
+  devisCategorie: string;                   // pre-selected chip in the contact form
+  related: DetailRelated[];
+}
+const {
+  crumb, tag, nom, prix, promo = 0, description, note, images, dims, couleurs,
+  composition, caisson, facade, compositionTitle, devisCategorie, related,
+} = Astro.props;
+
+const short = shortName(nom);
+const price = prices(prix, promo);
+const photos = images.length ? images : ['/images/autres/logo.png'];
+
+// the devis button opens the home's contact form, already filled with this model
+const devisHref = `/v2?${new URLSearchParams({ modele: nom, categorie: devisCategorie })}#contact`;
+
+---
+
+<div class="pd">
+  <!-- 1. Breadcrumb -->
+  <nav class="pd-crumb" aria-label="Fil d'Ariane">
+    <a href="/v2">Accueil</a><span aria-hidden="true">/</span>
+    <a href={crumb.href}>{crumb.label}</a><span aria-hidden="true">/</span>
+    <span>{short}</span>
+  </nav>
+
+  <!-- 2. Gallery | info -->
+  <section class="pd-main">
+    <div class="pd-gallery">
+      <!-- thumbnails (desktop): a click shows the photo in the big frame -->
+      {photos.length > 1 && (
+        <div class="pd-thumbs-wrap">
+          <!-- arrows appear only when the thumbnails don't all fit -->
+          <button class="pd-thumbs-arrow is-up" aria-label="Photos précédentes" hidden>↑</button>
+          <!-- data-lenis-prevent: the smooth scroll of the page leaves this strip alone,
+               so the mouse wheel / finger scrolls the thumbnails themselves -->
+          <div class="pd-thumbs" role="tablist" aria-label="Photos du modèle" data-lenis-prevent>
+            {photos.map((src, k) => (
+              <button class:list={['pd-thumb', { 'is-on': k === 0 }]} data-index={k} aria-label={`Photo ${k + 1}`}>
+                <img src={src} alt="" loading="lazy" decoding="async" draggable="false" />
+              </button>
+            ))}
+          </div>
+          <button class="pd-thumbs-arrow is-down" aria-label="Photos suivantes" hidden>↓</button>
+        </div>
+      )}
+
+      <!-- the photos: one big frame on desktop; a sideways swipe on phones -->
+      <div class="pd-stage">
+      <div class="pd-track" tabindex="0" aria-label="Photos — cliquez pour agrandir">
+        {photos.map((src, k) => (
+          <button class="pd-slide" data-index={k} aria-label={`Agrandir la photo ${k + 1}`}>
+            <img src={src} alt={`${nom} — photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" />
+          </button>
+        ))}
+      </div>
+      {photos.length > 1 && <span class="pd-count"><b>1</b> / {photos.length}</span>}
+      </div>
+    </div>
+
+    <div class="pd-info">
+      <span class="pd-tag">{tag}</span>
+      <h1 class="pd-name">{short}</h1>
+      <p class="pd-full">{nom}</p>
+
+      <p class="pd-price">
+        {price.promo > 0 && <s>{price.old} DT</s>}
+        <span>{price.now} DT</span>
+        {price.promo > 0 && <em>-{price.promo}%</em>}
+        <small>TTC</small>
+      </p>
+
+      {description && <p class="pd-desc">{description}</p>}
+
+      <!-- dimensions -->
+      {dims.length > 0 && (
+        <div class="pd-block">
+          <h2 class="pd-label">Dimensions</h2>
+          <div class="pd-dims">
+            {dims.map((g) => (
+              <div class="pd-dim-group">
+                {g.title && <span class="pd-dim-title">{g.title}</span>}
+                <dl>
+                  {g.values.map((v) => (
+                    <div><dt>{v.label}</dt><dd>{v.value}</dd></div>
+                  ))}
+                </dl>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- nuancier: medium colour boxes. A click on a box opens ITS tall texture
+           right above it (like the reference); a second click closes it.
+           Several can be open at the same time, to compare. -->
+      {couleurs.length > 0 && (
+        <div class="pd-block">
+          <h2 class="pd-label">Nuancier</h2>
+          <div class="pd-swatches">
+            {couleurs.map((c) => (
+              <div class="pd-swatch" data-image={c.image} data-code={c.code}>
+                <!-- the tall texture: height 0 until its box is clicked -->
+                <span class="pd-sw-strip" aria-hidden="true"><img alt="" decoding="async" /></span>
+                <button class="pd-sw-box" type="button" aria-expanded="false" aria-label={`Voir la texture ${c.nom}`}></button>
+                <span class="pd-sw-name">{c.nom}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="pd-actions">
+        <a class="hv-btn" href={devisHref}>Demandez un devis gratuit</a>
+        <a class="hv-link" href="tel:+21652205530">Appeler le showroom</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Composition + finitions -->
+  {(composition.length > 0 || caisson || facade || note) && (
+    <section class="pd-compo">
+      <header class="hv-head">
+        <h2 class="hv-title">{compositionTitle}</h2>
+        <div class="hv-head-text">
+          <p>Chaque élément est pensé pour durer : voici ce que comprend ce modèle et les finitions qui le composent.</p>
+        </div>
+      </header>
+
+      {composition.length > 0 && (
+        <ol class="pd-compo-list">
+          {composition.map((line, k) => (
+            <li><span>{String(k + 1).padStart(2, '0')}</span>{line}</li>
+          ))}
+        </ol>
+      )}
+
+      {(caisson || facade) && (
+        <div class="pd-finish">
+          {caisson && <div><h3>Caisson</h3><p>{caisson}</p></div>}
+          {facade && <div><h3>Façade</h3><p>{facade}</p></div>}
+        </div>
+      )}
+
+      <!-- the note ("sans plan de travail…") closes the info about the model -->
+      {note && <p class="pd-note"><span>NB</span>{note}</p>}
+    </section>
+  )}
+
+  <!-- 4. Vous aimerez aussi -->
+  {related.length > 0 && (
+    <section class="pd-related">
+      <h2 class="pd-label">Vous aimerez aussi</h2>
+      <ul class="pd-rel-list">
+        {related.map((r) => {
+          const rp = prices(r.prix, r.promo);
+          return (
+            <li>
+              <a class="pd-rel" href={r.href}>
+                <span class="pd-rel-media">{r.photo && <img src={r.photo} alt={r.nom} loading="lazy" decoding="async" />}</span>
+                <span class="pd-rel-tag">{r.tag}</span>
+                <span class="pd-rel-name">{shortName(r.nom)}</span>
+                <span class="pd-rel-price">
+                  {rp.promo > 0 && <s>{rp.old} DT</s>}
+                  <span>{rp.now} DT</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  <!-- 5. Call to action -->
+  <section class="pd-cta">
+    <header class="hv-head">
+      <h2 class="hv-title">Ce modèle vous plaît&nbsp;?</h2>
+      <div class="hv-head-text">
+        <p>Nous l'adaptons à vos dimensions et à vos envies. Laissez-nous vos coordonnées, nous vous rappelons.</p>
+        <a class="hv-btn" href={devisHref}>Demandez un devis gratuit</a>
+      </div>
+    </header>
+  </section>
+
+  <!-- Full-screen photo viewer -->
+  <div class="pd-lightbox" id="pdLightbox" role="dialog" aria-modal="true" aria-label="Photos en grand" hidden>
+    <button class="pd-lb-close" aria-label="Fermer">Fermer</button>
+    <button class="pd-lb-arrow pd-lb-prev" aria-label="Photo précédente">←</button>
+    <img class="pd-lb-img" alt="" />
+    <button class="pd-lb-arrow pd-lb-next" aria-label="Photo suivante">→</button>
+    <span class="pd-lb-count"></span>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const phone = window.matchMedia('(max-width: 899px)');
+  const lenis = () => (window as any).__lenis;
+
+  /* ---------- Entrance ---------- */
+  if (!reduce) {
+    gsap.from('.pd-crumb, .pd-info > *', { y: 26, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.06, delay: 0.1 });
+    gsap.from('.pd-gallery', { opacity: 0, duration: 1.2, ease: 'power2.out' });
+  }
+
+  /* ---------- Gallery ----------
+     Desktop: the track shows one photo at a time (the others are hidden by CSS);
+     the thumbnails choose which one.
+     Phones: the track is a sideways scroller (scroll-snap); the counter follows it. */
+  const track = document.querySelector<HTMLElement>('.pd-track')!;
+  const slides = [...track.querySelectorAll<HTMLButtonElement>('.pd-slide')];
+  const thumbs = [...document.querySelectorAll<HTMLButtonElement>('.pd-thumb')];
+  const strip = document.querySelector<HTMLElement>('.pd-thumbs');   // the thumbnails column
+  const countNum = document.querySelector<HTMLElement>('.pd-count b');
+  const photoUrls = slides.map((s) => s.querySelector('img')!.src);
+  let index = 0;
+
+  const show = (k: number) => {
+    index = (k + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('is-on', i === index));
+    thumbs.forEach((t, i) => t.classList.toggle('is-on', i === index));
+    // keep the chosen thumbnail visible in the strip
+    const th = thumbs[index];
+    if (th && strip) {
+      const top = th.offsetTop - strip.offsetTop;
+      if (top < strip.scrollTop || top + th.offsetHeight > strip.scrollTop + strip.clientHeight) {
+        strip.scrollTo({ top: top - strip.clientHeight / 2 + th.offsetHeight / 2, behavior: 'smooth' });
+      }
+    }
+    if (countNum) countNum.textContent = String(index + 1);
+  };
+  show(0);
+
+  thumbs.forEach((t) => t.addEventListener('click', () => {
+    if (dragged) return;                    // it was a drag, not a click
+    show(Number(t.dataset.index));
+  }));
+
+  /* ---------- Thumbnails: when they don't all fit, we can scroll them ----------
+     - mouse wheel / trackpad / finger (the page's smooth scroll ignores the strip),
+     - drag with the mouse (press, move up/down, release),
+     - the ↑ ↓ arrows, which appear only when there's more to see on that side.
+     A soft fade at the top/bottom also shows that the strip continues. */
+  const wrap = document.querySelector<HTMLElement>('.pd-thumbs-wrap');
+  const up = document.querySelector<HTMLButtonElement>('.pd-thumbs-arrow.is-up');
+  const down = document.querySelector<HTMLButtonElement>('.pd-thumbs-arrow.is-down');
+  let dragged = false;
+
+  const updateArrows = () => {
+    if (!strip || !up || !down || !wrap) return;
+    const max = strip.scrollHeight - strip.clientHeight;
+    up.hidden = strip.scrollTop <= 2;
+    down.hidden = strip.scrollTop >= max - 2;
+    wrap.classList.toggle('fade-top', !up.hidden);
+    wrap.classList.toggle('fade-bottom', !down.hidden);
+  };
+
+  if (strip && up && down) {
+    const page = () => strip.clientHeight * 0.8;   // one click = most of the visible strip
+    up.addEventListener('click', () => strip.scrollBy({ top: -page(), behavior: 'smooth' }));
+    down.addEventListener('click', () => strip.scrollBy({ top: page(), behavior: 'smooth' }));
+    strip.addEventListener('scroll', updateArrows, { passive: true });
+    new ResizeObserver(updateArrows).observe(strip);
+    updateArrows();
+
+    // drag to scroll (mouse only; fingers already scroll natively)
+    let startY = 0, startTop = 0, pressing = false;
+    strip.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      pressing = true; dragged = false;
+      startY = e.clientY; startTop = strip.scrollTop;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!pressing) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) dragged = true;      // a few pixels = it's a drag
+      strip.scrollTop = startTop - dy;
+    });
+    window.addEventListener('pointerup', () => {
+      pressing = false;
+      setTimeout(() => (dragged = false), 0);     // let the click event see "dragged" first
+    });
+  }
+
+  // phones: when the swipe stops on a photo, the counter updates
+  track.addEventListener('scroll', () => {
+    if (!phone.matches) return;
+    const k = Math.round(track.scrollLeft / track.clientWidth);
+    if (k !== index) { index = k; if (countNum) countNum.textContent = String(k + 1); }
+  }, { passive: true });
+
+  /* ---------- Lightbox (photo in full screen) ---------- */
+  const lb = document.getElementById('pdLightbox')!;
+  const lbImg = lb.querySelector<HTMLImageElement>('.pd-lb-img')!;
+  const lbCount = lb.querySelector<HTMLElement>('.pd-lb-count')!;
+  let lbIndex = 0;
+
+  const lbShow = (k: number) => {
+    lbIndex = (k + photoUrls.length) % photoUrls.length;
+    lbImg.src = photoUrls[lbIndex];
+    lbCount.textContent = `${lbIndex + 1} / ${photoUrls.length}`;
+  };
+  const lbOpen = (k: number) => {
+    lbShow(k);
+    lb.hidden = false;
+    lenis()?.stop();                       // the page behind doesn't scroll
+    gsap.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: reduce ? 0 : 0.4 });
+    lb.querySelector<HTMLButtonElement>('.pd-lb-close')!.focus();
+  };
+  const lbClose = () => {
+    gsap.to(lb, { opacity: 0, duration: reduce ? 0 : 0.3, onComplete: () => { lb.hidden = true; } });
+    lenis()?.start();
+  };
+
+  slides.forEach((s) => s.addEventListener('click', () => lbOpen(Number(s.dataset.index))));
+  lb.querySelector('.pd-lb-close')!.addEventListener('click', lbClose);
+  lb.querySelector('.pd-lb-prev')!.addEventListener('click', () => lbShow(lbIndex - 1));
+  lb.querySelector('.pd-lb-next')!.addEventListener('click', () => lbShow(lbIndex + 1));
+  lb.addEventListener('click', (e) => { if (e.target === lb) lbClose(); });   // click on the dark background
+  if (photoUrls.length < 2) lb.querySelectorAll<HTMLElement>('.pd-lb-arrow').forEach((a) => (a.hidden = true));
+
+  window.addEventListener('keydown', (e) => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lbClose();
+    if (e.key === 'ArrowLeft') lbShow(lbIndex - 1);
+    if (e.key === 'ArrowRight') lbShow(lbIndex + 1);
+  });
+
+  /* ---------- Nuancier ----------
+     Each medium box takes the AVERAGE colour of its texture photo: we load the
+     photo in memory, draw it very small (8×8) on a hidden canvas and average its
+     pixels — so the box always matches the texture. (If the photo comes from
+     another website the browser forbids reading it: then we use the colour code.)
+     Click on a box → its tall texture grows above it. Click again → it closes.
+     Each box works on its own, so several textures can be open together. */
+  const averageColor = (img: HTMLImageElement): string | null => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = c.height = 8;
+      const ctx = c.getContext('2d')!;
+      ctx.drawImage(img, 0, 0, 8, 8);
+      const d = ctx.getImageData(0, 0, 8, 8).data;
+      let r = 0, g = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+      const n = d.length / 4;
+      return `rgb(${Math.round(r / n)}, ${Math.round(g / n)}, ${Math.round(b / n)})`;
+    } catch {
+      return null;
+    }
+  };
+
+  document.querySelectorAll<HTMLElement>('.pd-swatch').forEach((sw) => {
+    const box = sw.querySelector<HTMLButtonElement>('.pd-sw-box')!;
+    const strip = sw.querySelector<HTMLElement>('.pd-sw-strip')!;
+    const img = strip.querySelector('img')!;
+
+    // the box colour
+    box.style.background = sw.dataset.code || '#2a2a2a';
+    if (sw.dataset.image) {
+      const probe = new Image();
+      probe.onload = () => { const avg = averageColor(probe); if (avg) box.style.background = avg; };
+      probe.src = sw.dataset.image;
+    }
+
+    box.addEventListener('click', () => {
+      const opening = !sw.classList.contains('is-open');
+      sw.classList.toggle('is-open', opening);
+      box.setAttribute('aria-expanded', String(opening));
+      if (opening && !img.src) img.src = sw.dataset.image ?? '';   // the texture loads only when asked
+      // the strip grows from the box upwards (height 0 ↔ its full height set in CSS)
+      gsap.to(strip, {
+        height: opening ? () => strip.scrollWidth * 2.2 : 0,       // tall box: 2.2 × its width
+        duration: reduce ? 0 : 0.6,
+        ease: 'power3.inOut',
+      });
+    });
+  });
+</script>

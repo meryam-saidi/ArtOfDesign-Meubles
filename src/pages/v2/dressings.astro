@@ -1,0 +1,74 @@
+---
+/**
+ * /v2/dressings — redesigned dressings catalogue.
+ * Same data as the old page (src/pages/dressing.astro, untouched): getDressings(),
+ * Forme I split by opening (Fr = française, C = coulissante) + Forme L.
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
+// API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
+import { getDressingsWithFallback } from '../../services/catalogFallback';
+import type { DressingDto } from '../../types/dressing';
+
+const filters = [
+  { id: 'francaise', label: 'Portes à la française' },
+  { id: 'coulissante', label: 'Portes coulissantes' },
+  { id: 'forme-l', label: "Forme L" },
+];
+
+// which filter a dressing belongs to (same rules as the old page)
+const groupOf = (d: DressingDto) => {
+  if (d.forme === 'L') return { group: 'forme-l', tag: 'Forme L' };
+  if (d.forme === 'I' && d.typeOuverture === 'Fr') return { group: 'francaise', tag: 'Forme I · Française' };
+  if (d.forme === 'I' && d.typeOuverture === 'C') return { group: 'coulissante', tag: 'Forme I · Coulissante' };
+  return { group: 'autre', tag: 'Dressing' };
+};
+
+const dressingData = (await getDressingsWithFallback()) as DressingDto[];
+
+const items: CatalogItem[] = [...dressingData]
+  .sort(() => 0.5 - Math.random())
+  .map((d) => ({
+    id: d.id,
+    href: `/v2/dressing/${d.id}`,
+    nom: d.nom,
+    prix: d.prixInitial,
+    promo: d.reduction,
+    image: d.images?.find((img) => img.estPrincipale)?.url ?? d.images?.[0]?.url,
+    ...groupOf(d),
+  }));
+---
+
+<SiteLayout title="Dressings sur mesure | Art Of Design">
+  <Catalogue
+    crumb="Dressings"
+    heading="Dressings sur mesure"
+    text="Rangez avec élégance. Chaque dressing est pensé pour tirer le meilleur de votre pièce : le long d'un mur, dans un angle, avec des portes battantes ou coulissantes."
+    image="/images/autres/2.jpg"
+    imageAlt="Dressing sur mesure Art Of Design"
+    filters={filters}
+    items={items}
+  >
+    <!-- the dressings band: the two kinds of doors -->
+    <div slot="band">
+      <header class="hv-head">
+        <h2 class="hv-title">Française ou coulissante ?</h2>
+        <div class="hv-head-text">
+          <p>Le choix des portes dépend surtout de la place devant votre dressing.</p>
+        </div>
+      </header>
+      <ul class="ct-duo">
+        <li>
+          <small>Portes à la française</small>
+          <h3>Tout s'ouvre d'un geste</h3>
+          <p>Les portes battantes dévoilent tout le dressing à la fois. Idéales quand l'espace devant les portes est libre.</p>
+        </li>
+        <li>
+          <small>Portes coulissantes</small>
+          <h3>Aucune place perdue</h3>
+          <p>Les portes glissent l'une devant l'autre, sans empiéter sur la pièce. Parfaites pour les chambres où chaque centimètre compte.</p>
+        </li>
+      </ul>
+    </div>
+  </Catalogue>
+</SiteLayout>

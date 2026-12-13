@@ -209,4 +209,21 @@ const socials = [
       btn.disabled = false;
     }
   });
+
+  /* ---------- Coming from a model's page: the form is already filled ----------
+     The "Demandez un devis gratuit" button of a details page links here with
+     ?modele=…&categorie=… in the address. We tick the matching chip and start
+     the message with the model's name (the visitor can still change everything). */
+  const params = new URLSearchParams(window.location.search);
+  const modele = params.get('modele');
+  const categorie = params.get('categorie');
+  if (categorie) {
+    const chip = [...form.querySelectorAll<HTMLInputElement>('input[name="categorie"]')]
+      .find((r) => r.value === categorie);
+    if (chip) chip.checked = true;
+  }
+  const msgField = form.querySelector<HTMLTextAreaElement>('#hcMsg');
+  if (modele && msgField && !msgField.value) {
+    msgField.value = `Bonjour, je suis intéressé(e) par le modèle « ${modele} ». `;
+  }
 </script>

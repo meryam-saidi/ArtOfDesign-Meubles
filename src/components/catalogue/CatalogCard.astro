@@ -1,0 +1,54 @@
+---
+/**
+ * CatalogCard.astro — one model in the catalogue, "Cartel" style
+ * (like the little label next to an artwork in a museum):
+ *   photo without frame, then a thin line with  N° · name · price.
+ * Hover (desktop): the gold line draws itself from left to right and the photo
+ * slides up a little to uncover the shape tag hidden under it.
+ * On touch screens there's no hover, so the tag is shown in the label instead.
+ *
+ * Same price logic as the old Card.astro (which we don't touch).
+ * Big or small: decided by the grid around it (class .is-large on its wrapper).
+ */
+interface Props {
+  href: string;
+  nom: string;
+  prix: number;
+  promo?: number;
+  image?: string;
+  tag: string;      // e.g. "Forme L"
+  num: number;      // its number in the catalogue (N° 01, 02…)
+}
+const { href, nom, prix, promo = 0, image, tag, num } = Astro.props;
+
+const promoValue = Number(promo) || 0;
+const hasReduction = promoValue > 0;
+const prixFinal = hasReduction ? Math.round(Number(prix) * (1 - promoValue / 100)) : Number(prix);
+// 1 → "01", 12 → "12"
+const numero = String(num).padStart(2, '0');
+// a space every 3 digits: 12500 → "12 500"
+const fmt = (n: number) => n.toLocaleString('fr-FR').replace(/ | /g, ' ');
+---
+
+<a href={href} class="cc">
+  <div class="cc-media">
+    <!-- the tag sits UNDER the photo; on hover the photo moves up and uncovers it -->
+    <span class="cc-tag">{tag}</span>
+    {image
+      ? <img src={image} alt={nom} loading="lazy" decoding="async" />
+      : <span class="cc-noimg" aria-hidden="true">Art of Design</span>}
+  </div>
+
+  <div class="cc-label">
+    <span class="cc-num">N° {numero}</span>
+    <div class="cc-name">
+      <span class="cc-tag-touch">{tag}</span>
+      <h3>{nom}</h3>
+    </div>
+    <span class="cc-price">
+      {hasReduction && <s>{fmt(Number(prix))} DT</s>}
+      {hasReduction && <em>-{promoValue}%</em>}
+      <span>{fmt(prixFinal)} DT</span>
+    </span>
+  </div>
+</a>

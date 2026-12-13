@@ -1,0 +1,353 @@
+---
+/**
+ * Catalogue.astro — the shared page of our 3 catalogues (cuisines, dressings, kits).
+ * Each page (src/pages/v2/…) fetches its data exactly like before, prepares the
+ * list of models + filters, and gives them to this component.
+ *
+ * Design "split showcase" (like a showroom visit):
+ *   - left: ONE big photo that stays in place (sticky),
+ *   - right: the list of models (shape, short name, price).
+ *   The photo changes (soft cross-fade) when we hover a model, or when a model
+ *   passes the middle of the screen while we scroll. A click opens its details page.
+ *   On phones there's no split: each model shows its own photo above its name.
+ *
+ * Order on the page:
+ *   1. breadcrumb + head (title left, text right) — same pattern as the home
+ *   2. the filters (they stick under the header while we scroll)
+ *   3. the showcase
+ *   4. the page's own oxblood band (slot "band")
+ *   5. a short call to action → contact
+ */
+import '../../styles/catalogue/catalogue.css';
+
+export interface CatalogItem {
+  id: string;
+  href: string;
+  nom: string;
+  prix: number;
+  promo?: number;
+  image?: string;
+  tag: string;     // the shape, shown in small gold capitals ("Forme L")
+  group: string;   // which filter it belongs to ("forme-l")
+}
+export interface CatalogFilter {
+  id: string;      // same as CatalogItem.group
+  label: string;
+}
+
+interface Props {
+  crumb: string;
+  heading: string;
+  text: string;
+  image: string;     // shown in the big frame if a model has no photo
+  imageAlt: string;
+  filters: CatalogFilter[];
+  items: CatalogItem[];
+}
+const { crumb, heading, text, image, filters, items } = Astro.props;
+
+// how many models in each filter → the small number on each filter
+const count = (id: string) => items.filter((i) => i.group === id).length;
+// we only show the filters that have at least one model
+const usedFilters = filters.filter((f) => count(f.id) > 0);
+const hasBand = Astro.slots.has('band');
+
+/* ---------- General info only (the details page does the rest) ---------- */
+
+// "Cuisine Forme de L | 400 x 200 cm | modèle 1" → "400 × 200 cm · modèle 1"
+// The first part repeats the shape (already shown in gold above), so we drop it.
+const shortName = (nom: string) => {
+  const parts = nom.split('|').map((p) => p.trim()).filter(Boolean);
+  const kept = parts.length > 1 ? parts.slice(1) : parts;
+  return kept.join(' · ').replace(/\s+x\s+/gi, ' × ');
+};
+// a space every 3 digits: 12500 → "12 500"
+const fmt = (n: number) => Math.round(n).toLocaleString('fr-FR').replace(/ | /g, ' ');
+const prices = (item: CatalogItem) => {
+  const promo = Number(item.promo) || 0;
+  const final = promo > 0 ? item.prix * (1 - promo / 100) : item.prix;
+  return { promo, old: fmt(item.prix), now: fmt(final) };
+};
+
+const rows = items.map((item, k) => ({
+  ...item,
+  num: String(k + 1).padStart(2, '0'),
+  short: shortName(item.nom),
+  price: prices(item),
+  photo: item.image || image,
+}));
+const first = rows[0];
+---
+
+<div class="ct">
+  <!-- 1. Head -->
+  <section class="ct-top">
+    <nav class="ct-crumb" aria-label="Fil d'Ariane">
+      <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>{crumb}</span>
+    </nav>
+    <header class="hv-head ct-head">
+      <h1 class="hv-title">{heading}</h1>
+      <div class="hv-head-text"><p>{text}</p></div>
+    </header>
+  </section>
+
+  {first ? (
+    <section class="ct-list" aria-label="Nos modèles">
+      <!-- 2. Filters -->
+      <div class="ct-bar">
+        <div class="ct-chips" role="group" aria-label="Filtrer les modèles">
+          <button class="ct-chip is-active" data-filter="all" aria-pressed="true">
+            Tous <sup>{items.length}</sup>
+          </button>
+          {usedFilters.map((f) => (
+            <button class="ct-chip" data-filter={f.id} aria-pressed="false">
+              {f.label} <sup>{count(f.id)}</sup>
+            </button>
+          ))}
+          <!-- the gold line under the active filter; the script moves it -->
+          <span class="ct-ink" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- 3. The showcase -->
+      <div class="ct-split">
+        <!-- LEFT: the big photo (desktop only).
+             Two image layers: the new photo loads in the hidden one, then fades in
+             over the old one → a smooth cross-fade, and we never load all photos at once. -->
+        <a class="ct-stage" href={first.href} aria-label={`Voir le modèle ${first.nom}`}>
+          <div class="ct-frame">
+            <img class="ct-layer is-on" src={first.photo} alt="" decoding="async" />
+            <img class="ct-layer" alt="" decoding="async" />
+          </div>
+          <div class="ct-caption">
+            <span class="ct-cap-tag">{first.tag}</span>
+            <span class="ct-cap-name">{first.short}</span>
+            <span class="ct-cap-link">Voir le modèle</span>
+          </div>
+        </a>
+
+        <!-- RIGHT: the list -->
+        <ol class="ct-rows">
+          {rows.map((r, k) => (
+            <li
+              class:list={['ct-item', { 'is-active': k === 0 }]}
+              data-group={r.group}
+              data-photo={r.photo}
+              data-href={r.href}
+              data-tag={r.tag}
+              data-short={r.short}
+              data-nom={r.nom}
+            >
+              <a class="ct-row" href={r.href}>
+                <!-- phones only: each model shows its own photo (lazy, so it loads when near) -->
+                <span class="ct-row-media">
+                  <img src={r.photo} alt={r.nom} loading="lazy" decoding="async" />
+                </span>
+                <span class="ct-row-num">N° {r.num}</span>
+                <span class="ct-row-main">
+                  <span class="ct-row-tag">{r.tag}</span>
+                  <span class="ct-row-name">{r.short}</span>
+                </span>
+                <span class="ct-row-price">
+                  {r.price.promo > 0 && <s>{r.price.old} DT</s>}
+                  {r.price.promo > 0 && <em>-{r.price.promo}%</em>}
+                  <span>{r.price.now} DT</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  ) : (
+    <!-- the API gave nothing and no static data: a calm message instead of an empty page -->
+    <section class="ct-empty">
+      <p>Notre collection est en cours de mise à jour.</p>
+      <a class="hv-link" href="/v2#contact">Contactez-nous pour découvrir nos modèles</a>
+    </section>
+  )}
+
+  <!-- 4. The page's own band -->
+  {hasBand && (
+    <section class="ct-band">
+      <slot name="band" />
+    </section>
+  )}
+
+  <!-- 5. Call to action -->
+  <section class="ct-cta">
+    <header class="hv-head">
+      <h2 class="hv-title">Un projet en tête ?</h2>
+      <div class="hv-head-text">
+        <p>Parlez-nous de votre espace et de vos envies : nous vous rappelons pour imaginer ensemble la meilleure solution.</p>
+        <a class="hv-btn" href="/v2#contact">Demandez un devis gratuit</a>
+      </div>
+    </header>
+  </section>
+</div>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // the split (big photo + list) only exists on wide screens — same breakpoint as the CSS
+  const wide = window.matchMedia('(min-width: 900px)');
+
+  if (!reduce) {
+    gsap.from('.ct-crumb, .ct-head > *', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
+  }
+
+  const list = document.querySelector<HTMLElement>('.ct-rows');
+  if (list) {
+    const items = [...list.querySelectorAll<HTMLElement>('.ct-item')];
+    const chips = [...document.querySelectorAll<HTMLButtonElement>('.ct-chip')];
+    const ink = document.querySelector<HTMLElement>('.ct-ink')!;
+    const row = document.querySelector<HTMLElement>('.ct-chips')!;
+    const bar = document.querySelector<HTMLElement>('.ct-bar')!;
+    const stage = document.querySelector<HTMLAnchorElement>('.ct-stage')!;
+    const layers = [...stage.querySelectorAll<HTMLImageElement>('.ct-layer')];
+    const capTag = stage.querySelector<HTMLElement>('.ct-cap-tag')!;
+    const capName = stage.querySelector<HTMLElement>('.ct-cap-name')!;
+    const lenis = () => (window as any).__lenis;
+    const visible = () => items.filter((el) => !el.hidden);
+
+    /* ---------- The big photo follows the active model ---------- */
+    let current: HTMLElement | null = items[0];
+    let front = 0;          // which of the 2 layers is visible
+    let wanted = '';        // the last photo asked (if we move fast, older loads are ignored)
+
+    const activate = (item: HTMLElement) => {
+      if (item === current) return;
+      current?.classList.remove('is-active');
+      item.classList.add('is-active');
+      current = item;
+
+      // the caption + the link of the frame change at once
+      const d = item.dataset;
+      stage.href = d.href!;
+      stage.setAttribute('aria-label', `Voir le modèle ${d.nom}`);
+      capTag.textContent = d.tag!;
+      capName.textContent = d.short!;
+      gsap.fromTo([capTag, capName], { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: 'power2.out', stagger: 0.05, overwrite: true });
+
+      // the photo: we load it in the hidden layer, and only when it's ready we fade it in
+      const url = d.photo!;
+      wanted = url;
+      const back = layers[1 - front];
+      const show = () => {
+        if (wanted !== url) return;          // another model was chosen meanwhile
+        back.classList.add('is-on');
+        layers[front].classList.remove('is-on');
+        front = 1 - front;
+      };
+      if (back.getAttribute('src') === url && back.complete) show();
+      else { back.onload = show; back.src = url; }
+    };
+
+    // desktop: hovering a model shows it
+    items.forEach((item) => item.addEventListener('mouseenter', () => { if (wide.matches) activate(item); }));
+
+    // while scrolling: the model crossing the middle of the screen becomes the active one
+    const triggers: ScrollTrigger[] = [];
+    const buildTriggers = () => {
+      triggers.forEach((t) => t.kill());
+      triggers.length = 0;
+      if (!wide.matches) return;
+      visible().forEach((item) => triggers.push(ScrollTrigger.create({
+        trigger: item,
+        start: 'top 55%',
+        end: 'bottom 55%',
+        onToggle: (self) => { if (self.isActive) activate(item); },
+      })));
+    };
+    buildTriggers();
+    wide.addEventListener('change', buildTriggers);
+
+    /* ---------- The models appear from below while we scroll ---------- */
+    if (!reduce) {
+      gsap.set(items, { opacity: 0, y: 40 });
+      ScrollTrigger.batch(items, {
+        start: 'top 92%',
+        once: true,
+        onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', stagger: 0.06 }),
+      });
+      gsap.from(stage, { opacity: 0, duration: 1.2, ease: 'power2.out', scrollTrigger: { trigger: '.ct-split', start: 'top 80%' } });
+    }
+
+    /* ---------- The gold line slides under the active filter ---------- */
+    const moveInk = () => {
+      const active = chips.find((c) => c.classList.contains('is-active'));
+      if (!active) return;
+      ink.style.left = active.offsetLeft + 'px';
+      ink.style.width = active.offsetWidth + 'px';
+    };
+    moveInk();
+    document.fonts?.ready.then(moveInk);   // the words change width once the font is loaded
+    window.addEventListener('resize', moveInk);
+
+    /* ---------- Filtering, in two calm steps ----------
+       1. the models on screen fade out, 2. we swap which ones are visible and the
+       new ones fade in. The list keeps its old height meanwhile (min-height), then
+       glides to the new one — so the page never jumps. */
+    let busy = false;
+
+    const applyFilter = (filter: string) => {
+      busy = true;
+      const oldHeight = list.offsetHeight;
+      list.style.minHeight = oldHeight + 'px';
+
+      gsap.to(visible(), {
+        opacity: 0, y: 16, duration: reduce ? 0 : 0.3, ease: 'power2.in', stagger: 0.01,
+        onComplete: () => {
+          items.forEach((el) => { el.hidden = !(filter === 'all' || el.dataset.group === filter); });
+
+          list.style.minHeight = '';
+          const newHeight = list.offsetHeight;
+          list.style.minHeight = oldHeight + 'px';
+          gsap.to(list, {
+            minHeight: newHeight, duration: reduce ? 0 : 0.6, ease: 'power2.inOut',
+            onComplete: () => { list.style.minHeight = ''; ScrollTrigger.refresh(); },
+          });
+
+          const shown = visible();
+          if (shown[0]) activate(shown[0]);   // the big photo shows the first model of the filter
+          buildTriggers();
+          gsap.fromTo(shown, { opacity: 0, y: 30 }, {
+            opacity: 1, y: 0, duration: reduce ? 0 : 0.7, ease: 'power3.out', stagger: 0.04,
+            onComplete: () => { busy = false; },
+          });
+        },
+      });
+    };
+
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+      if (busy || chip.classList.contains('is-active')) return;
+      chips.forEach((c) => {
+        const on = c === chip;
+        c.classList.toggle('is-active', on);
+        c.setAttribute('aria-pressed', String(on));
+      });
+      moveInk();
+      // on phones the row of filters scrolls sideways: we center the chosen one
+      // (we scroll only that row, never the page)
+      row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+
+      const filter = chip.dataset.filter!;
+
+      // If we're far down the list, we FIRST glide back to its start, THEN filter.
+      // "above" = header + stuck filter bar + its bottom margin.
+      const bs = getComputedStyle(bar);
+      const above = parseFloat(bs.top) + bar.offsetHeight + parseFloat(bs.marginBottom);
+      const listTop = list.getBoundingClientRect().top;
+      if (listTop < above - 2) {
+        const y = listTop + window.scrollY - above;
+        if (lenis()) lenis().scrollTo(y, { duration: 0.8, onComplete: () => applyFilter(filter) });
+        else { window.scrollTo({ top: y }); applyFilter(filter); }
+      } else {
+        applyFilter(filter);
+      }
+    }));
+  }
+</script>

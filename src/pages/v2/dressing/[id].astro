@@ -1,0 +1,70 @@
+---
+/**
+ * /v2/dressing/[id] — redesigned details page of one dressing.
+ * The model comes from the API (getDressingById), or from src/data/dressing.json
+ * if the API is down. The old page (src/pages/dressing/[id].astro) is untouched.
+ */
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Details from '../../../components/details/Details.astro';
+import { cm, compositionList } from '../../../components/details/format';
+import { getDressingByIdWithFallback, getDressingsWithFallback } from '../../../services/catalogFallback';
+import type { DressingDto } from '../../../types/dressing';
+
+// the shape text (same rules as the catalogue)
+const tagOf = (x: DressingDto) =>
+  x.forme === 'L' ? 'Forme L'
+  : x.typeOuverture === 'Fr' ? 'Forme I · Française'
+  : x.typeOuverture === 'C' ? 'Forme I · Coulissante'
+  : 'Dressing';
+
+const { id } = Astro.params;
+const dressing = await getDressingByIdWithFallback(id ?? '');
+if (!dressing) return Astro.redirect('/404');
+
+const images = [...(dressing.images ?? [])]
+  .sort((a, b) => Number(b.estPrincipale) - Number(a.estPrincipale) || a.ordreAffichage - b.ordreAffichage)
+  .map((img) => img.url);
+
+const d = dressing.dimensions;
+const dims = [{
+  title: '',
+  values: [
+    { label: 'Largeur', value: cm(d?.largeur) },
+    { label: 'Hauteur', value: cm(d?.hauteur) },
+    { label: 'Profondeur', value: cm(d?.profondeur) },
+  ],
+}];
+
+// "Vous aimerez aussi": same shape AND same opening
+const related = (await getDressingsWithFallback())
+  .filter((x) => tagOf(x) === tagOf(dressing) && String(x.id) !== String(dressing.id))
+  .slice(0, 4)
+  .map((x) => ({
+    href: `/v2/dressing/${x.id}`,
+    photo: x.images?.find((i) => i.estPrincipale)?.url ?? x.images?.[0]?.url,
+    tag: tagOf(x),
+    nom: x.nom,
+    prix: x.prixInitial,
+    promo: x.reduction,
+  }));
+---
+
+<SiteLayout title={`${dressing.nom} | Art Of Design`}>
+  <Details
+    crumb={{ label: 'Dressings', href: '/v2/dressings' }}
+    tag={tagOf(dressing)}
+    nom={dressing.nom}
+    prix={dressing.prixInitial}
+    promo={dressing.reduction}
+    description={dressing.description}
+    images={images}
+    dims={dims}
+    couleurs={(dressing.couleurs ?? []).map((c: any) => ({ nom: c.nom, image: c.imagePresentationUrl, code: c.CodeCouleur ?? c.codeCouleur }))}
+    composition={compositionList(dressing.caracteristiquesTechniques?.compositionType)}
+    caisson={dressing.caracteristiquesTechniques?.caisson}
+    facade={dressing.caracteristiquesTechniques?.facade}
+    compositionTitle="Ce qui compose votre dressing"
+    devisCategorie="Dressing sur mesure"
+    related={related}
+  />
+</SiteLayout>

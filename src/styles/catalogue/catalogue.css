@@ -1,0 +1,276 @@
+/* ==========================================================================
+   catalogue.css — shared page of the new catalogues (cuisines, dressings, kits)
+   All classes start with "ct-" so nothing collides with the old cuisines.css
+   ========================================================================== */
+
+.ct {
+  --ct-pad: clamp(20px, 5vw, 80px);   /* side margins, same as the home sections */
+  background: var(--hv-void);
+  color: var(--hv-ivory);
+}
+
+/* ---------- 1. Head ---------- */
+.ct-top { padding: clamp(130px, 20vh, 190px) var(--ct-pad) 0; }
+.ct-crumb {
+  display: flex;
+  gap: 12px;
+  margin-bottom: clamp(28px, 5vh, 48px);
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+.ct-crumb a { color: inherit; text-decoration: none; transition: color .3s; }
+.ct-crumb a:hover { color: var(--hv-gold-hi); }
+.ct-crumb span:last-child { color: var(--hv-gold); }
+
+/* ---------- 3. Filters ---------- */
+.ct-list { padding: clamp(50px, 8vh, 80px) var(--ct-pad) clamp(90px, 13vh, 140px); }
+
+/* sticks right under the header while we scroll the grid */
+.ct-bar {
+  position: sticky;
+  top: 88px;
+  z-index: 5;
+  margin: 0 calc(-1 * var(--ct-pad)) clamp(36px, 6vh, 60px);
+  padding: 14px var(--ct-pad);
+  background: rgba(11, 11, 12, .55);
+  -webkit-backdrop-filter: blur(14px);
+          backdrop-filter: blur(14px);
+}
+/* Filters = plain words in a row; the active one is gold with a thin gold line under it */
+.ct-chips {
+  position: relative;                /* the gold line (.ct-ink) is placed inside this row */
+  display: flex;
+  gap: clamp(22px, 2.8vw, 40px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid rgba(239, 232, 218, .1);   /* quiet base line under all the words */
+}
+.ct-chips::-webkit-scrollbar { display: none; }
+.ct-chip {
+  flex: none;
+  padding: 12px 0 14px;
+  background: none;
+  border: 0;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+  cursor: pointer;
+  transition: color .35s var(--hv-ease);
+}
+.ct-chip sup { margin-left: 3px; font-size: 9px; letter-spacing: .06em; color: rgba(239, 232, 218, .35); }
+.ct-chip:hover { color: var(--hv-ivory); }
+.ct-chip.is-active { color: var(--hv-gold); }
+.ct-chip.is-active sup { color: var(--hv-gold); }
+
+/* the sliding gold line: left/width are set by the script */
+.ct-ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--hv-gold);
+  transition: left .55s var(--hv-ease), width .55s var(--hv-ease);
+  pointer-events: none;
+}
+.ct-chip:focus-visible { outline: 1px solid var(--hv-gold-hi); outline-offset: 3px; }
+
+/* ---------- 4. Split showcase ----------
+   Wide screens: big photo on the left (sticky), list on the right.
+   Phones/tablets (< 900px): no split, each model shows its own photo. */
+.ct-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 90px);
+  align-items: start;
+}
+
+/* --- Left: the big photo, it stays in view while the list scrolls --- */
+.ct-stage {
+  position: sticky;
+  top: 170px;                        /* header (88) + filter bar + a little air */
+  display: block;
+  height: calc(100vh - 210px);
+  min-height: 420px;
+  color: var(--hv-ivory);
+  text-decoration: none;
+}
+.ct-frame { position: absolute; inset: 0; overflow: hidden; background: #141413; }
+/* the 2 layers sit on top of each other; the visible one has .is-on */
+.ct-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity .9s var(--hv-ease), transform 1.6s var(--hv-ease);
+}
+.ct-layer.is-on { opacity: 1; transform: scale(1); }
+/* soft dark gradient at the bottom so the caption stays readable */
+.ct-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(11, 11, 12, .75) 0%, rgba(11, 11, 12, 0) 45%);
+  pointer-events: none;
+}
+.ct-caption {
+  position: absolute;
+  left: clamp(20px, 2.4vw, 36px);
+  right: clamp(20px, 2.4vw, 36px);
+  bottom: clamp(20px, 2.4vw, 32px);
+  display: grid;
+  gap: 8px;
+}
+.ct-cap-tag {
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.ct-cap-name { font: 300 clamp(22px, 2vw, 30px)/1.2 var(--hv-serif); }
+.ct-cap-link {
+  justify-self: start;
+  margin-top: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hv-gold);
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+}
+
+/* --- Right: the list --- */
+.ct-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(239, 232, 218, .12); }
+.ct-item[hidden] { display: none; }
+
+.ct-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 18px;
+  padding: clamp(22px, 3.2vh, 32px) 0;
+  border-bottom: 1px solid rgba(239, 232, 218, .12);
+  color: var(--hv-grey);
+  text-decoration: none;
+  transition: color .4s var(--hv-ease);
+}
+/* the gold line that draws under the active model */
+.ct-row::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: var(--hv-gold);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform .7s var(--hv-ease);
+}
+.ct-item.is-active .ct-row { color: var(--hv-ivory); }
+.ct-item.is-active .ct-row::after { transform: scaleX(1); }
+
+.ct-row-media { display: none; }    /* phones only */
+.ct-row-num { font: 400 10px/1 var(--hv-sans); letter-spacing: .22em; color: rgba(193, 168, 112, .6); }
+.ct-item.is-active .ct-row-num { color: var(--hv-gold); }
+.ct-row-main { display: grid; gap: 8px; }
+.ct-row-tag {
+  font: 400 9px/1 var(--hv-sans);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.ct-row-name { font: 300 clamp(19px, 1.5vw, 23px)/1.25 var(--hv-serif); overflow-wrap: anywhere; }
+.ct-row-price { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; font-size: 13px; letter-spacing: .04em; }
+.ct-row-price s { font-size: 12px; opacity: .55; }
+.ct-row-price em { font-style: normal; font-size: 12px; color: var(--hv-gold); }
+
+/* --- Phones & tablets: one column, each model with its photo --- */
+@media (max-width: 899px) {
+  .ct-split { grid-template-columns: minmax(0, 1fr); }
+  .ct-stage { display: none; }
+  .ct-rows { border-top: 0; display: grid; gap: 44px; }
+  .ct-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 0 0 18px;
+    color: var(--hv-ivory);
+  }
+  .ct-row::after { display: none; }
+  .ct-row-media {
+    display: block;
+    grid-column: 1 / -1;
+    aspect-ratio: 4 / 3;
+    margin-bottom: 6px;
+    overflow: hidden;
+    background: #141413;
+  }
+  .ct-row-media img { width: 100%; height: 100%; object-fit: cover; }
+  .ct-row-num { display: none; }
+}
+@media (max-width: 599px) {
+  .ct-bar { top: 72px; }
+}
+
+/* ---------- Empty catalogue ---------- */
+.ct-empty {
+  padding: clamp(80px, 14vh, 140px) var(--ct-pad);
+  text-align: center;
+}
+.ct-empty p { margin: 0 0 18px; font: 300 clamp(20px, 1.8vw, 26px)/1.4 var(--hv-serif); }
+
+/* ---------- 5. The oxblood band (content given by each page) ---------- */
+.ct-band {
+  padding: clamp(80px, 12vh, 130px) var(--ct-pad);
+  background: var(--hv-oxblood);
+}
+.ct-band .hv-head-text p { color: #e8d9d5; }
+.ct-band .hv-head-text::before { background: var(--hv-gold-hi); }
+.ct-band .hv-head { margin-bottom: 0; }
+
+/* Steps (kits) and duo (dressings): small numbered blocks with a gold line on top */
+.ct-steps,
+.ct-duo {
+  display: grid;
+  gap: clamp(24px, 4vw, 56px);
+  margin: clamp(44px, 7vh, 70px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ct-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ct-steps li,
+.ct-duo li { padding-top: 22px; border-top: 1px solid rgba(226, 204, 152, .35); }
+.ct-steps small,
+.ct-duo small {
+  display: block;
+  margin-bottom: 14px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--hv-gold-hi);
+}
+.ct-steps h3,
+.ct-duo h3 {
+  margin: 0 0 10px;
+  font: 300 clamp(20px, 1.7vw, 25px)/1.3 var(--hv-serif);
+  color: var(--hv-ivory);
+}
+.ct-steps p,
+.ct-duo p { margin: 0; font-size: 14px; line-height: 1.8; color: #e8d9d5; }
+
+@media (max-width: 799px) {
+  .ct-steps,
+  .ct-duo { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 6. Call to action ---------- */
+.ct-cta { padding: clamp(90px, 14vh, 150px) var(--ct-pad); }
+.ct-cta .hv-head { margin-bottom: 0; }
+.ct-cta .hv-btn,
+.ct-band .hv-btn { margin-top: 26px; }

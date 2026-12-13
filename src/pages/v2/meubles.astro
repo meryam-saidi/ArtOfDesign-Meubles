@@ -1,0 +1,76 @@
+---
+/**
+ * /v2/meubles — redesigned kits catalogue (modules to compose).
+ * Same data as the old page (src/pages/meubles.astro, untouched): getMeubles(),
+ * same groups C / B / H / D.
+ */
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
+// API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
+import { getMeublesWithFallback } from '../../services/catalogFallback';
+import type { MeubleDto } from '../../types/meuble';
+
+const groupes = [
+  { valeur: 'C', id: 'colonnes', label: 'Colonnes', tag: 'Colonne' },
+  { valeur: 'B', id: 'bas', label: 'Éléments bas', tag: 'Élément bas' },
+  { valeur: 'H', id: 'hauts', label: 'Éléments hauts', tag: 'Élément haut' },
+  { valeur: 'D', id: 'dressing', label: 'Dressing', tag: 'Module dressing' },
+];
+
+const meublesData = (await getMeublesWithFallback()) as MeubleDto[];
+
+const items: CatalogItem[] = [...meublesData]
+  .sort(() => 0.5 - Math.random())
+  .map((m) => {
+    const g = groupes.find((x) => x.valeur === m.forme);
+    return {
+      id: m.id,
+      href: `/v2/meuble/${m.id}`,
+      nom: m.nom,
+      prix: m.prixInitial,
+      promo: m.reduction,
+      image: m.images?.find((img) => img.estPrincipale)?.url ?? m.images?.[0]?.url,
+      tag: g?.tag ?? 'Kit',
+      group: g?.id ?? 'autre',
+    };
+  });
+---
+
+<SiteLayout title="Kits à composer | Art Of Design">
+  <Catalogue
+    crumb="Kits"
+    heading="Kits à composer"
+    text="Colonnes, éléments bas, éléments hauts : composez votre cuisine ou votre dressing module par module, avec la même qualité que nos réalisations sur mesure."
+    image="/images/autres/kit caisson 2.png"
+    imageAlt="Modules de cuisine Art Of Design"
+    filters={groupes.map(({ id, label }) => ({ id, label }))}
+    items={items}
+  >
+    <!-- the kits band: how it works -->
+    <div slot="band">
+      <header class="hv-head">
+        <h2 class="hv-title">Comment ça marche ?</h2>
+        <div class="hv-head-text">
+          <p>Vous gardez la liberté de composer, nous gardons l'exigence de la fabrication.</p>
+        </div>
+      </header>
+      <ol class="ct-steps">
+        <li>
+          <small>01</small>
+          <h3>Vous composez</h3>
+          <p>Choisissez vos modules et vos finitions selon les dimensions de votre espace.</p>
+        </li>
+        <li>
+          <small>02</small>
+          <h3>Nous fabriquons</h3>
+          <p>Chaque module est fabriqué avec le même soin que nos projets sur mesure.</p>
+        </li>
+        <li>
+          <small>03</small>
+          <h3>Nous livrons et assemblons</h3>
+          <p>Nous livrons chez vous et nous assemblons l'ensemble, prêt à vivre.</p>
+        </li>
+      </ol>
+    </div>
+  </Catalogue>
+</SiteLayout>

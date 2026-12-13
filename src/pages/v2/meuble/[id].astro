@@ -1,0 +1,64 @@
+---
+/**
+ * /v2/meuble/[id] — redesigned details page of one kit module.
+ * The model comes from the API (getMeubleById), or from src/data/meuble.json
+ * if the API is down. The old page (src/pages/meuble/[id].astro) is untouched.
+ */
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import Details from '../../../components/details/Details.astro';
+import { cm, compositionList } from '../../../components/details/format';
+import { getMeubleByIdWithFallback, getMeublesWithFallback } from '../../../services/catalogFallback';
+
+const groupes: Record<string, string> = { C: 'Colonne', B: 'Élément bas', H: 'Élément haut', D: 'Module dressing' };
+
+const { id } = Astro.params;
+const meuble = await getMeubleByIdWithFallback(id ?? '');
+if (!meuble) return Astro.redirect('/404');
+
+const images = [...(meuble.images ?? [])]
+  .sort((a, b) => Number(b.estPrincipale) - Number(a.estPrincipale) || a.ordreAffichage - b.ordreAffichage)
+  .map((img) => img.url);
+
+const d = meuble.dimensions;
+const dims = [{
+  title: '',
+  values: [
+    { label: 'Largeur', value: cm(d?.largeur) },
+    { label: 'Hauteur', value: cm(d?.hauteur) },
+    { label: 'Profondeur', value: cm(d?.profondeur) },
+  ],
+}];
+
+// "Vous aimerez aussi": other modules of the same family
+const related = (await getMeublesWithFallback())
+  .filter((m) => m.forme === meuble.forme && String(m.id) !== String(meuble.id))
+  .slice(0, 4)
+  .map((m) => ({
+    href: `/v2/meuble/${m.id}`,
+    photo: m.images?.find((i) => i.estPrincipale)?.url ?? m.images?.[0]?.url,
+    tag: groupes[m.forme] ?? 'Kit',
+    nom: m.nom,
+    prix: m.prixInitial,
+    promo: m.reduction,
+  }));
+---
+
+<SiteLayout title={`${meuble.nom} | Art Of Design`}>
+  <Details
+    crumb={{ label: 'Kits', href: '/v2/meubles' }}
+    tag={groupes[meuble.forme] ?? 'Kit'}
+    nom={meuble.nom}
+    prix={meuble.prixInitial}
+    promo={meuble.reduction}
+    description={meuble.description}
+    images={images}
+    dims={dims}
+    couleurs={(meuble.couleurs ?? []).map((c: any) => ({ nom: c.nom, image: c.imagePresentationUrl, code: c.CodeCouleur ?? c.codeCouleur }))}
+    composition={compositionList(meuble.caracteristiquesTechniques?.compositionType)}
+    caisson={meuble.caracteristiquesTechniques?.caisson}
+    facade={meuble.caracteristiquesTechniques?.facade}
+    compositionTitle="Ce qui compose ce module"
+    devisCategorie="Kit"
+    related={related}
+  />
+</SiteLayout>
