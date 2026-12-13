@@ -14,10 +14,12 @@
 import type { CuisineDto } from '../types/cuisine';
 import type { DressingDto } from '../types/dressing';
 import type { MeubleDto } from '../types/meuble';
+import type { Projet } from '../types/projet';
 
 import cuisinesJson from '../data/cuisines.json';
 import dressingsJson from '../data/dressing.json';
 import meublesJson from '../data/meuble.json';
+import projetsJson from '../data/projets.json';
 
 /* ---------- small helpers ---------- */
 
@@ -192,4 +194,42 @@ export const getMeubleByIdWithFallback = (id: string) =>
     'meuble', id,
     async () => (await import('./meubleService')).getMeubleById(id),
     () => (meublesJson as any[]).map(toMeuble),
+  );
+
+/* ---------- Projects (réalisations) ----------
+   JSON format: catalogue_images = [{ titre, image3d }] for a 3D render,
+   [{ titre, image }] for a real photo. We turn it into the API shape (Projet).
+   The main image = the first REAL photo (else the first image). */
+const toProjet = (x: any): Projet => {
+  const list = (x.catalogue_images ?? []) as any[];
+  const firstReal = list.findIndex((i) => i.image);
+  return {
+    id: x.id,
+    categorie: x.categorie ?? '',
+    nom: x.nom,
+    description: x.description ?? '',
+    images: list.map((i, k) => ({
+      id: k + 1,
+      title: i.titre ?? '',
+      url: i.image3d ?? i.image,
+      est3D: Boolean(i.image3d),
+      ordreAffichage: k,
+      estPrincipale: k === (firstReal >= 0 ? firstReal : 0),
+    })),
+  };
+};
+
+// note: projetService has no try/catch of its own (it throws), our wrapper catches it
+export const getProjetsWithFallback = () =>
+  apiOrStatic<Projet>(
+    'projets',
+    async () => (await import('./projetService')).getProjets(),
+    () => (projetsJson as any[]).map(toProjet),
+  );
+
+export const getProjetByIdWithFallback = (id: string) =>
+  oneApiOrStatic<Projet>(
+    'projet', id,
+    async () => (await import('./projetService')).getProjetById(id),
+    () => (projetsJson as any[]).map(toProjet),
   );

@@ -1,0 +1,76 @@
+---
+/**
+ * Compare.astro — "Du 3D au réel" slider.
+ * Two pictures on top of each other: the 3D render, and the real photo above it,
+ * cut by a vertical line. Dragging the handle (mouse, finger, or ← → keys)
+ * moves the line and reveals more of one or the other.
+ * The cut is a CSS clip-path driven by one variable: --pos (0% → 100%).
+ */
+interface Props {
+  render: string;   // 3D image
+  real: string;     // real photo
+  alt: string;
+}
+const { render, real, alt } = Astro.props;
+---
+
+<div class="pc" style="--pos: 50%">
+  <img class="pc-img" src={render} alt={`${alt} — rendu 3D`} decoding="async" />
+  <img class="pc-img pc-real" src={real} alt={`${alt} — réalisation`} decoding="async" />
+  <span class="pc-tag pc-tag-3d">Rendu 3D</span>
+  <span class="pc-tag pc-tag-real">Réalisation</span>
+  <!-- the handle: a real slider for keyboards and screen readers -->
+  <div class="pc-handle" role="slider" tabindex="0" aria-label="Comparer le rendu 3D et la réalisation"
+       aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+    <span class="pc-knob" aria-hidden="true">↔</span>
+  </div>
+</div>
+
+<script>
+  // every slider of the page works on its own
+  document.querySelectorAll<HTMLElement>('.pc').forEach((box) => {
+    const handle = box.querySelector<HTMLElement>('.pc-handle')!;
+    let pos = 50;
+
+    const set = (p: number) => {
+      pos = Math.max(0, Math.min(100, p));
+      box.style.setProperty('--pos', pos + '%');
+      handle.setAttribute('aria-valuenow', String(Math.round(pos)));
+    };
+    // mouse/finger x → % of the box width
+    const fromEvent = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      set(((e.clientX - r.left) / r.width) * 100);
+    };
+
+    let dragging = false;
+    box.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      box.setPointerCapture(e.pointerId);   // keep receiving moves even outside the box
+      fromEvent(e);
+    });
+    box.addEventListener('pointermove', (e) => { if (dragging) fromEvent(e); });
+    box.addEventListener('pointerup', () => { dragging = false; });
+    box.addEventListener('pointercancel', () => { dragging = false; });
+
+    handle.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') { set(pos - 5); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { set(pos + 5); e.preventDefault(); }
+    });
+
+    // a small hint the first time it appears: the line glides a bit and comes back
+    const io = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      io.disconnect();
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / 1800);
+        if (!dragging) set(50 + Math.sin(t * Math.PI * 2) * 12);   // 50 → 62 → 38 → 50
+        if (t < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.5 });
+    io.observe(box);
+  });
+</script>

@@ -1,0 +1,237 @@
+/* ==========================================================================
+   projets.css — Réalisations pages (classes "pj-") + the 3D/réel slider ("pc-")
+   (separate from the old styles/projets.css, which we don't touch)
+   ========================================================================== */
+
+/* ---------- The 3D ↔ réel slider ---------- */
+.pc {
+  position: relative;
+  aspect-ratio: 16 / 8;
+  overflow: hidden;
+  background: #141413;
+  cursor: ew-resize;
+  touch-action: pan-y;               /* phones: vertical swipe still scrolls the page */
+  user-select: none;
+}
+.pc-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+/* the real photo is cut at --pos: we see it on the RIGHT of the line */
+.pc-real { clip-path: inset(0 0 0 var(--pos)); }
+.pc-tag {
+  position: absolute;
+  top: 18px;
+  padding: 8px 12px;
+  background: rgba(11, 11, 12, .6);
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-ivory);
+  pointer-events: none;
+}
+.pc-tag-3d { left: 18px; }
+.pc-tag-real { right: 18px; color: var(--hv-gold); }
+/* the line + its round knob */
+.pc-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 1px;
+  background: var(--hv-gold);
+  outline: none;
+}
+.pc-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hv-gold);
+  border-radius: 50%;
+  background: rgba(11, 11, 12, .75);
+  font-size: 15px;
+  color: var(--hv-gold);
+  transition: background .3s, color .3s;
+}
+.pc:hover .pc-knob,
+.pc-handle:focus-visible .pc-knob { background: var(--hv-gold); color: var(--hv-void); }
+
+/* ---------- Featured project / slider block ---------- */
+.pj-featured { padding: clamp(50px, 8vh, 80px) clamp(20px, 5vw, 80px) 0; }
+.pj-featured-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 22px;
+  margin-bottom: 20px;
+}
+.pj-eyebrow { font: 400 10px/1 var(--hv-sans); letter-spacing: .3em; text-transform: uppercase; color: var(--hv-gold); }
+.pj-featured-name { font: 300 clamp(22px, 2vw, 30px)/1.2 var(--hv-serif); color: var(--hv-ivory); text-decoration: none; }
+.pj-featured-name:hover { color: var(--hv-gold-hi); }
+.pj-hint { margin-left: auto; font-size: 12px; color: var(--hv-grey); }
+
+/* ---------- All projects: big alternating rows ---------- */
+.pj-list { padding: clamp(100px, 15vh, 160px) clamp(20px, 5vw, 80px) clamp(90px, 13vh, 140px); }
+.pj-list-title {
+  margin: 0 0 clamp(40px, 7vh, 70px);
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+.pj-list-title sup { color: var(--hv-gold); }
+
+.pj-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(30px, 5vw, 90px);
+  margin-bottom: clamp(70px, 11vh, 120px);
+  color: var(--hv-ivory);
+  text-decoration: none;
+}
+/* every other row: photo on the right */
+.pj-row.is-flip .pj-media { order: 2; }
+
+.pj-media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #141413; }
+.pj-photo,
+.pj-render {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .9s var(--hv-ease), transform 1.4s var(--hv-ease);
+}
+.pj-photo { z-index: 1; }
+.pj-flag {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 2;
+  padding: 7px 10px;
+  background: rgba(11, 11, 12, .6);
+  font: 400 9px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+  opacity: 0;
+  transition: opacity .6s var(--hv-ease);
+}
+@media (hover: hover) {
+  /* hover: the real photo fades away and shows the 3D render that came first */
+  .pj-row:hover .pj-photo { opacity: 0; }
+  .pj-row:hover .pj-render { transform: scale(1.03); }
+  .pj-row:hover .pj-flag { opacity: 1; }
+}
+
+.pj-info { display: grid; gap: 12px; justify-items: start; }
+.pj-num { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; color: var(--hv-gold); }
+.pj-name { font: 300 clamp(28px, 3vw, 44px)/1.1 var(--hv-serif); }
+.pj-count { font-size: 13px; color: var(--hv-grey); }
+.pj-more {
+  margin-top: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hv-gold);
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  transition: color .3s;
+}
+.pj-row:hover .pj-more { color: var(--hv-gold-hi); }
+
+/* ---------- Project page: photo wall ---------- */
+.pj-wall-wrap { padding-top: clamp(70px, 11vh, 110px); }
+.pj-wall { columns: 3 280px; column-gap: clamp(14px, 1.6vw, 24px); }
+.pj-shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin: 0 0 clamp(14px, 1.6vw, 24px);
+  padding: 0;
+  border: 0;
+  background: #141413;
+  break-inside: avoid;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.pj-shot[hidden] { display: none; }
+.pj-shot img { display: block; width: 100%; height: auto; transition: transform 1.2s var(--hv-ease); }
+.pj-shot:hover img { transform: scale(1.03); }
+.pj-shot-tag,
+.pj-shot-title {
+  position: absolute;
+  left: 12px;
+  padding: 6px 9px;
+  background: rgba(11, 11, 12, .65);
+  font: 400 9px/1.3 var(--hv-sans);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-align: left;
+  pointer-events: none;
+}
+.pj-shot-tag { top: 12px; color: var(--hv-gold); }
+.pj-shot-title { bottom: 12px; right: 12px; letter-spacing: .06em; text-transform: none; font-size: 11px; color: var(--hv-ivory); opacity: 0; transition: opacity .4s; }
+.pj-shot:hover .pj-shot-title { opacity: 1; }
+.pj-shot[data-kind="reel"] .pj-shot-tag { color: var(--hv-ivory); }
+
+/* ---------- Project page: next project ---------- */
+.pj-next {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(280px, 46vh, 460px);
+  overflow: hidden;
+  color: var(--hv-ivory);
+  text-decoration: none;
+}
+.pj-next-media { position: absolute; inset: 0; }
+.pj-next-media img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.4); transition: transform 1.6s var(--hv-ease), filter .8s; }
+.pj-next:hover .pj-next-media img { transform: scale(1.04); filter: brightness(.55); }
+.pj-next-text { position: relative; display: grid; gap: 14px; justify-items: center; text-align: center; padding: 0 20px; }
+.pj-next-name { font: 300 clamp(30px, 4vw, 56px)/1.1 var(--hv-serif); }
+
+/* ---------- Lightbox ---------- */
+.pj-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: rgba(11, 11, 12, .96);
+}
+.pj-lightbox[hidden] { display: none; }
+.pj-lb-figure { margin: 0; display: grid; gap: 14px; justify-items: center; }
+.pj-lb-img { max-width: 88vw; max-height: 80vh; object-fit: contain; }
+.pj-lb-caption { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; text-transform: uppercase; color: var(--hv-grey); }
+.pj-lb-close,
+.pj-lb-arrow {
+  position: absolute;
+  padding: 14px;
+  background: none;
+  border: 0;
+  font: 400 11px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-ivory);
+  cursor: pointer;
+}
+.pj-lb-close:hover,
+.pj-lb-arrow:hover { color: var(--hv-gold-hi); }
+.pj-lb-close { top: 22px; right: 24px; }
+.pj-lb-arrow { top: 50%; transform: translateY(-50%); font-size: 22px; letter-spacing: 0; }
+.pj-lb-prev { left: 18px; }
+.pj-lb-next { right: 18px; }
+
+/* ---------- Phones & tablets ---------- */
+@media (max-width: 899px) {
+  .pc { aspect-ratio: 4 / 3; }
+  .pj-hint { margin-left: 0; width: 100%; }
+  .pj-row { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .pj-row.is-flip .pj-media { order: 0; }
+}
+@media (max-width: 599px) {
+  .pj-lb-arrow { top: auto; bottom: 14px; transform: none; }
+}
