@@ -1,0 +1,81 @@
+/* ==========================================================================
+   landing.css — what only the landing (/v2) needs to make the sections one story:
+   - Univers a bit lighter (shorter panels);
+   - one long background for Réalisations + Contact: black, then the oxblood
+     rises behind the last photos and stays until the end of the footer (no edge).
+   ========================================================================== */
+
+/* Univers: shorter panels = calmer */
+.home-v2 .hu-panels { height: min(56vh, 480px); }
+
+/* The tail of the page: Réalisations + Contact share this background */
+.hl-tail {
+  background: linear-gradient(
+    to bottom,
+    var(--hv-void) 0%,
+    var(--hv-void) 26%,
+    #2a0c11 38%,
+    #4a141b 46%,
+    var(--hv-oxblood) 54%,
+    var(--hv-oxblood) 100%
+  );
+}
+
+/* More space between the sections (one value for all, so the rhythm stays even) */
+.home-v2 {
+  --hl-gap: clamp(150px, 24vh, 260px);
+}
+.home-v2 .ha,
+.home-v2 .hu,
+.home-v2 .hrf,
+.home-v2 .hc { padding-top: var(--hl-gap); }
+.home-v2 .hc { padding-bottom: var(--hl-gap); }
+/* the Process is pinned: its stage already has its own top space, we add the rest before it */
+.home-v2 .hpr { margin-top: calc(var(--hl-gap) - clamp(96px, 12vh, 112px)); }
+
+/* Section heads on 2 rows (landing only):
+   row 1 = the title alone, on one line (it takes the whole width);
+   row 2 = the paragraph, in the right column.
+   The SAME space between title → paragraph and paragraph → content: --hl-head-gap.
+   To go back: delete this block. */
+.home-v2 { --hl-head-gap: clamp(40px, 6vh, 64px); }
+body:has(.hl-tail) .hv-head {
+  row-gap: var(--hl-head-gap);
+  margin-bottom: var(--hl-head-gap);
+}
+body:has(.hl-tail) .hv-title { grid-column: 1 / -1; max-width: none; }
+body:has(.hl-tail) .hv-head-text { grid-column: 2; }
+/* the contact's content had its own extra space on top: removed, so the gap is the same */
+body:has(.hl-tail) .hc-stage { margin-top: 0; }
+@media (max-width: 799px) {
+  body:has(.hl-tail) .hv-head-text { grid-column: 1; }
+}
+
+/* Trial — contact with a clear edge: no fade, Réalisations stays black,
+   the contact is a solid oxblood block (and the footer goes on in the same oxblood).
+   To go back: delete this block. */
+.home-v2 .hl-tail { background: var(--hv-void); }
+.home-v2 .hc--calm { background: var(--hv-oxblood); }
+
+/* Trial — the contact slides OVER the Réalisations (which stay stuck, see RealisationsFloat.astro):
+   the contact must be above it, with a soft shadow on its top edge for depth. */
+.home-v2 .hc--calm { position: relative; z-index: 2; }
+/* the shadow only ABOVE the contact (a box-shadow also leaked under it, onto the footer = a dark line) */
+.home-v2 .hc--calm::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 90px;
+  background: linear-gradient(to top, rgba(0, 0, 0, .35), transparent);
+  pointer-events: none;
+}
+
+/* Over the oxblood part (contact + footer), the header bar has the same oxblood
+   (the class hl-red is set by the script in index.astro) */
+html.hl-red .hh-bar {
+  background: rgba(90, 26, 34, .92);
+  -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+}

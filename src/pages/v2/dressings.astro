@@ -6,6 +6,7 @@
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
+import DressingHero from '../../components/catalogue/DressingHero.astro';
 // API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
 import { getDressingsWithFallback } from '../../services/catalogFallback';
 import type { DressingDto } from '../../types/dressing';
@@ -40,10 +41,18 @@ const items: CatalogItem[] = [...dressingData]
 ---
 
 <SiteLayout title="Dressings sur mesure | Art Of Design">
+  <!-- the 3D walnut dressing in the void: it holds the page title, so the catalogue hides its own (hideHead) -->
+  <DressingHero
+    label="Dressings"
+    heading="L'élégance au quotidien."
+    text="Un espace pensé autour de vos habitudes et de vos envies."
+    poster="/images/autres/dressing.jpg"
+  />
   <Catalogue
+    hideHead
     crumb="Dressings"
-    heading="Dressings sur mesure"
-    text="Rangez avec élégance. Chaque dressing est pensé pour tirer le meilleur de votre pièce : le long d'un mur, dans un angle, avec des portes battantes ou coulissantes."
+    heading="L'élégance au quotidien."
+    text="Un espace pensé autour de vos habitudes et de vos envies."
     image="/images/autres/2.jpg"
     imageAlt="Dressing sur mesure Art Of Design"
     filters={filters}

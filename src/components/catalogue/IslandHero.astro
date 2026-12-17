@@ -1,0 +1,266 @@
+---
+/**
+ * IslandHero.astro — hero of the Cuisines page: a kitchen island floating in the void.
+ * While we scroll (the hero is pinned):
+ *   - the island turns from a front view to a three-quarter view and slides to the right,
+ *   - the text arrives on the left.
+ *
+ * It's a real 3D scene (three.js), drawn in a <canvas>. Everything is built here with simple
+ * boxes, all clad in ONE red marble (images in /public/images/island/). The marble is mapped
+ * like a real cut slab: the veins continue from one door to the next, nothing repeats.
+ * No WebGL (old phone, blocked) or "reduce motion" → we show a still image instead (the poster).
+ */
+import '../../styles/catalogue/island-hero.css';
+
+interface Props {
+  heading: string;
+  text: string;
+  poster: string;   // still image shown when the 3D can't run
+}
+const { heading, text, poster } = Astro.props;
+---
+
+<section class="ih" aria-label={heading}>
+  <div class="ih-stage">
+    <!-- the 3D scene is drawn here -->
+    <canvas class="ih-canvas" aria-hidden="true"></canvas>
+    <img class="ih-poster" src={poster} alt="" />
+
+    <!-- start: the title, centred above the island -->
+    <div class="ih-intro">
+      <p class="hv-label">Cuisines</p>
+      <h1 class="ih-title">{heading}</h1>
+    </div>
+
+    <!-- end: the text, on the left, once the island has moved to the right -->
+    <div class="ih-copy">
+      <p class="ih-text">{text}</p>
+      <a class="hv-link" href="#modeles">Découvrir nos modèles</a>
+    </div>
+
+    <div class="ih-hint" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.ih')!;
+  const canvas = section.querySelector<HTMLCanvasElement>('.ih-canvas')!;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Can this browser draw 3D? If not → the poster stays, and we stop here.
+  const hasWebGL = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  })();
+
+  if (hasWebGL && !reduce) {
+    section.classList.add('is-3d');   // CSS: hides the poster, shows the canvas
+    build();
+  }
+
+  function build() {
+    /* ======================================================================
+       1. Renderer, scene, camera
+       ====================================================================== */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   // sharp, but not too heavy
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // "filmic" tone mapping: bright parts roll off softly, like a photo (less "3D" look)
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;               // soft shadow edges
+
+    const scene = new THREE.Scene();
+
+    // Reflections: a soft "room" around the island, only used for reflections on the marble/brass.
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.3;
+
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50);     // narrow lens = less distortion = more "photo"
+    camera.position.set(0, 1.45, 6.6);
+    const target = new THREE.Vector3(0, 0.78, 0);   // looking a bit above the island = it sits lower in the frame
+    camera.lookAt(target);
+
+    /* ======================================================================
+       2. Lights: one soft light from above-front (like a showroom spot),
+          a warm rim light from behind (the gold edge), a very low fill.
+       ====================================================================== */
+    const key = new THREE.SpotLight(0xfff1dc, 70, 0, Math.PI / 7, 0.9, 1.6);
+    key.position.set(-1.4, 4.2, 2.6);
+    key.target.position.set(0, 0.3, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0004;
+    scene.add(key, key.target);
+
+    const rim = new THREE.DirectionalLight(0xe2cc98, 1.6);           // our gold, from behind
+    rim.position.set(3, 2.2, -3.5);
+    scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1210, 0.12));
+
+    // The floor: invisible, it only receives the shadow (so the island "sits" in the void)
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.55 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    /* ======================================================================
+       3. Materials (images in /public/images/island/)
+       ====================================================================== */
+    const loader = new THREE.TextureLoader();
+    const tex = (url: string, repeatX = 1, repeatY = 1, color = true) => {
+      const t = loader.load(url);
+      if (color) t.colorSpace = THREE.SRGBColorSpace;
+      t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;           // (only matters at the very edges of the slab)
+      t.repeat.set(repeatX, repeatY);
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();      // stays sharp at grazing angles
+      return t;
+    };
+
+    const marble = new THREE.MeshPhysicalMaterial({
+      map: tex('/images/island/marble-red.jpg', 1, 1),
+      roughnessMap: tex('/images/island/marble-red-rough.jpg', 1, 1, false),
+      roughness: 1, clearcoat: 0.7, clearcoatRoughness: 0.1,            // polished stone: sharp, but not mirror-like
+    });
+    const plinth = new THREE.MeshStandardMaterial({ color: 0x060606, roughness: 0.8 });
+    const gap = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 1 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb48c55, metalness: 1, roughness: 0.28 });
+    const glass = new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.08, clearcoat: 1 });
+    const handle = new THREE.MeshStandardMaterial({ color: 0x2a211b, metalness: 0.6, roughness: 0.4 });   // the dark bronze handle channel
+
+    /* ======================================================================
+       4. The island (sizes in metres: 2.4 long, 1.0 deep, 0.92 high)
+       ====================================================================== */
+    const island = new THREE.Group();
+    scene.add(island);
+
+    const L = 2.4, D = 1.0, H = 0.92, TOP = 0.04, PL = 0.09, INSET = 0.06, G = 0.004;
+    // RoundedBoxGeometry: 2 mm rounded edges. Real furniture is never razor-sharp,
+    // and that tiny rounding catches the light = the biggest step towards a "real" look.
+    const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number) => {
+      const r = Math.min(0.002, w / 3, h / 3, d / 3);
+      const geo = new RoundedBoxGeometry(w, h, d, 3, r);
+      slabUV(geo, x, y, z);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      island.add(m);
+      return m;
+    };
+
+    // "Slab" mapping: instead of putting the whole marble image on EVERY face (= the same pattern
+    // repeated on each door), each face takes the part of ONE big slab that is at its real place.
+    // The slab image covers 2.6 m × 1.3 m. Front faces read it with x/y, the ends with z/y,
+    // the top with x/z (from another area of the slab, like a separate cut).
+    const SLAB_W = 2.6, SLAB_H = 1.3;
+    function slabUV(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number) {
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i) + ox, py = pos.getY(i) + oy, pz = pos.getZ(i) + oz;
+        const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        let u: number, v: number;
+        if (nz >= nx && nz >= ny) { u = (px + L / 2) / SLAB_W; v = py / SLAB_H; }                 // front / back
+        else if (nx >= ny) { u = 0.55 + (pz + D / 2) / SLAB_W; v = py / SLAB_H; }                // the two ends
+        else { u = (px + L / 2) / SLAB_W; v = 0.3 + (pz + D / 2) / SLAB_H; }                     // top
+        uv.setXY(i, u, v);
+      }
+      uv.needsUpdate = true;
+    }
+    const clad = (w: number, h: number, d: number, x: number, y: number, z: number) => box(w, h, d, marble, x, y, z);
+
+    box(L - INSET * 2, PL, D - INSET * 2, plinth, 0, PL / 2, 0);                   // recessed plinth
+    box(L - 0.02, H - TOP - PL - 0.002, D - 0.04, gap, 0, PL + (H - TOP - PL) / 2, 0); // dark body (seen in the gaps)
+
+    // The fronts: three doors with hair-thin gaps; the marble runs across them like one slab.
+    // Under the worktop, a recessed dark-bronze channel = the handle (like real handleless islands).
+    const bodyH = H - TOP - PL;
+    const CH = 0.035;                                   // height of the handle channel
+    const frontH = bodyH - CH;
+    const zf = D / 2 - 0.01;
+    const doorW = L / 3;
+    for (let k = 0; k < 3; k++) clad(doorW - G, frontH - G, 0.02, -L / 2 + doorW * (k + 0.5), PL + frontH / 2, zf);
+    box(L - 0.02, CH, 0.01, handle, 0, PL + frontH + CH / 2, zf - 0.02);
+    // the two ends + the back (seen when it turns)
+    clad(0.02, bodyH, D, -L / 2 + 0.01, PL + bodyH / 2, 0);
+    clad(0.02, bodyH, D, L / 2 - 0.01, PL + bodyH / 2, 0);
+    clad(L, bodyH, 0.02, 0, PL + bodyH / 2, -D / 2 + 0.01);
+    // the worktop, a little wider than the body
+    clad(L + 0.03, TOP, D + 0.03, 0, H - TOP / 2, 0);
+
+    // Induction hob (black glass) and a brass tap
+    box(0.6, 0.004, 0.5, glass, -0.55, H + 0.002, -0.05);
+    const tapCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.75, H, -0.3), new THREE.Vector3(0.75, H + 0.34, -0.3),
+      new THREE.Vector3(0.75, H + 0.42, -0.2), new THREE.Vector3(0.75, H + 0.36, -0.1), new THREE.Vector3(0.75, H + 0.28, -0.1),
+    ]);
+    const tap = new THREE.Mesh(new THREE.TubeGeometry(tapCurve, 48, 0.013, 16, false), brass);
+    tap.castShadow = true;
+    island.add(tap);
+
+    island.position.y = 0;
+
+    /* ======================================================================
+       5. Size: the canvas always fills the stage
+       ====================================================================== */
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      // on narrow screens we step back so the whole island stays visible
+      camera.position.z = w / h < 1 ? 9.5 : 6.6;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ======================================================================
+       6. The scroll: one timeline, scrubbed by the pinned hero.
+          state.p = 0 → 1 drives everything in render().
+       ====================================================================== */
+    const state = { turn: 0, slide: 0 };
+    const isWide = () => window.innerWidth >= 900;
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 1.6,
+        pin: '.ih-stage',
+        pinType: 'transform',          // the pinned stage stays inside #hhPage (menu push)
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    // 10 units long: 0 → 10 = start → end of the pinned scroll
+    tl.to('.ih-intro', { autoAlpha: 0, y: -40, duration: 2, ease: 'power2.in' }, 0)
+      .to(state, { turn: 1, slide: 1, duration: 6, ease: 'power2.inOut' }, 0.5)
+      .fromTo('.ih-copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 2, ease: 'power2.out' }, 6.5)
+      .to('.ih-hint', { autoAlpha: 0, duration: 1 }, 0)
+      .to({}, { duration: 0.01 }, 10);
+
+    /* ======================================================================
+       7. Drawing: only while the hero is on screen (saves battery)
+       ====================================================================== */
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(section);
+
+    const render = () => {
+      if (!visible) return;
+      // turn: front view (0) → three-quarter view (-38°); slide to the right on wide screens
+      island.rotation.y = -0.66 * state.turn;
+      island.position.x = (isWide() ? 0.72 : 0) * state.slide;
+      renderer.render(scene, camera);
+    };
+    gsap.ticker.add(render);
+  }
+</script>

@@ -1,0 +1,70 @@
+/* ==========================================================================
+   contact-calm.css — the landing's contact: no panel, no frame.
+   The form sits directly on the oxblood gradient, the map is calmer
+   (only the gold avenues + the shore) and melts into the background.
+   Only applies with <Contact calm /> (class .hc--calm): the /v2/contact page
+   keeps its own look (contact.css is untouched).
+   ========================================================================== */
+
+.hc--calm { background: transparent; }
+
+/* form on the left, map on the right */
+.hc--calm .hc-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(30px, 5vw, 80px);
+  padding: 0;
+  min-height: 520px;
+}
+
+/* ---------- The form: no box, no shadow ---------- */
+.hc--calm .hc-panel {
+  grid-column: 1;
+  grid-row: 1;
+  width: auto;
+  max-width: 560px;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.hc--calm .hc-panel-title { font-size: 11px; letter-spacing: .3em; color: var(--hv-ivory); }
+.hc--calm .hc-direct { border-top-color: rgba(239, 232, 218, .1); }
+
+/* ---------- The map: on the right half, melting into the oxblood (radial mask) ---------- */
+.hc--calm .hc-map {
+  top: 0;
+  left: 50%;
+  right: calc(-1 * clamp(20px, 5vw, 80px));   /* to the right edge of the screen */
+  bottom: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(ellipse 60% 62% at 50% 50%, #000 30%, transparent 78%);
+          mask-image: radial-gradient(ellipse 60% 62% at 50% 50%, #000 30%, transparent 78%);
+}
+/* calmer drawing: no dark background, no small streets, no railway, no parks, no compass */
+.hc--calm .hc-map-svg > rect { fill: transparent; }
+.hc--calm .hc-minor,
+.hc--calm .hc-rail,
+.hc--calm .hc-parks,
+.hc--calm .hc-compass { display: none; }
+.hc--calm .hc-water path { fill: rgba(11, 11, 12, .12); stroke: rgba(226, 204, 152, .22); }
+.hc--calm .hc-avenues path { stroke: rgba(226, 204, 152, .38); stroke-width: 1.4; }
+
+/* the pin card: a little darker than the oxblood, so it stays readable */
+.hc--calm .hc-card,
+.hc--calm .hc-card::after { background: rgba(26, 8, 11, .82); }
+
+/* ---------- Phones / tablets: the map on top, the form under it ---------- */
+@media (max-width: 899px) {
+  .hc--calm .hc-stage { display: block; min-height: 0; }
+  .hc--calm .hc-map {
+    position: relative;
+    left: auto;
+    right: auto;
+    height: 300px;
+    min-height: 0;
+    margin: 0 calc(-1 * clamp(20px, 5vw, 80px));
+  }
+  .hc--calm .hc-panel { margin: 10px 0 0; max-width: none; }
+}

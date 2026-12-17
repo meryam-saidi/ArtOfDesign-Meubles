@@ -25,14 +25,14 @@
 .ct-crumb span:last-child { color: var(--hv-gold); }
 
 /* ---------- 3. Filters ---------- */
-.ct-list { padding: clamp(50px, 8vh, 80px) var(--ct-pad) clamp(90px, 13vh, 140px); }
+.ct-list { padding: clamp(70px, 11vh, 110px) var(--ct-pad) clamp(130px, 18vh, 190px); }   /* (was 50–80 / 90–140: more space) */
 
 /* sticks right under the header while we scroll the grid */
 .ct-bar {
   position: sticky;
   top: 88px;
   z-index: 5;
-  margin: 0 calc(-1 * var(--ct-pad)) clamp(36px, 6vh, 60px);
+  margin: 0 calc(-1 * var(--ct-pad)) clamp(52px, 8vh, 84px);   /* (was 36–60) */
   padding: 14px var(--ct-pad);
   background: rgba(11, 11, 12, .55);
   -webkit-backdrop-filter: blur(14px);
@@ -45,7 +45,7 @@
   gap: clamp(22px, 2.8vw, 40px);
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid rgba(239, 232, 218, .1);   /* quiet base line under all the words */
+  /* no line under the filters (no borders on the site); only the gold line of the active filter */
 }
 .ct-chips::-webkit-scrollbar { display: none; }
 .ct-chip {
@@ -111,12 +111,13 @@
   transition: opacity .9s var(--hv-ease), transform 1.6s var(--hv-ease);
 }
 .ct-layer.is-on { opacity: 1; transform: scale(1); }
-/* soft dark gradient at the bottom so the caption stays readable */
+/* soft dark gradient at the bottom so the caption stays readable
+   (stronger and higher than before: most of our photos are light kitchens) */
 .ct-frame::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(11, 11, 12, .75) 0%, rgba(11, 11, 12, 0) 45%);
+  background: linear-gradient(to top, rgba(11, 11, 12, .92) 0%, rgba(11, 11, 12, .6) 22%, rgba(11, 11, 12, 0) 55%);
   pointer-events: none;
 }
 .ct-caption {
@@ -131,21 +132,22 @@
   font: 400 10px/1 var(--hv-sans);
   letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--hv-gold);
+  color: var(--hv-wine);             /* wine: reads well on the dark gradient (gold got lost on light photos) */
 }
 .ct-cap-name { font: 300 clamp(22px, 2vw, 30px)/1.2 var(--hv-serif); }
-.ct-cap-link {
+/* "Voir le modèle": our secondary button (.hv-link = gold dot + Philosopher, from theme.css),
+   with less vertical padding because it sits inside the photo */
+.home-v2 .ct-cap-link {
   justify-self: start;
-  margin-top: 8px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--hv-gold);
-  font: 400 10px/1 var(--hv-sans);
-  letter-spacing: .26em;
-  text-transform: uppercase;
+  margin-top: 4px;
+  padding: 8px 0 0;
 }
+/* the whole photo is the link: hovering it animates the dot like on a real .hv-link */
+.ct-stage:hover .ct-cap-link { color: var(--hv-gold-hi); }
+.ct-stage:hover .ct-cap-link::before { transform: scale(2.2); }
 
 /* --- Right: the list --- */
-.ct-rows { margin: 0; padding: 0; list-style: none; border-top: 1px solid rgba(239, 232, 218, .12); }
+.ct-rows { margin: 0; padding: 0; list-style: none; }   /* (no line above the list: no borders) */
 .ct-item[hidden] { display: none; }
 
 .ct-row {
@@ -155,7 +157,9 @@
   align-items: baseline;
   gap: 18px;
   padding: clamp(22px, 3.2vh, 32px) 0;
-  border-bottom: 1px solid rgba(239, 232, 218, .12);
+  /* one very faint line between two models, so we see where each kitchen ends
+     (the only line of the list: none above it, none under the last one) */
+  border-bottom: 1px solid rgba(239, 232, 218, .07);
   color: var(--hv-grey);
   text-decoration: none;
   transition: color .4s var(--hv-ease);
@@ -175,6 +179,8 @@
 }
 .ct-item.is-active .ct-row { color: var(--hv-ivory); }
 .ct-item.is-active .ct-row::after { transform: scaleX(1); }
+.ct-row::after { display: none; }   /* no line under the active model either (no borders): its gold text is enough */
+.ct-item:last-child .ct-row { border-bottom: 0; }
 
 .ct-row-media { display: none; }    /* phones only */
 .ct-row-num { font: 400 10px/1 var(--hv-sans); letter-spacing: .22em; color: rgba(193, 168, 112, .6); }
@@ -189,7 +195,8 @@
 .ct-row-name { font: 300 clamp(19px, 1.5vw, 23px)/1.25 var(--hv-serif); overflow-wrap: anywhere; }
 .ct-row-price { display: flex; gap: 8px; align-items: baseline; white-space: nowrap; font-size: 13px; letter-spacing: .04em; }
 .ct-row-price s { font-size: 12px; opacity: .55; }
-.ct-row-price em { font-style: normal; font-size: 12px; color: var(--hv-gold); }
+/* the discount in wine (our oxblood made lighter: the real oxblood can't be read on black) */
+.ct-row-price em { font-style: normal; font-size: 12px; color: var(--hv-wine); }
 
 /* --- Phones & tablets: one column, each model with its photo --- */
 @media (max-width: 899px) {
@@ -226,7 +233,7 @@
 
 /* ---------- 5. The oxblood band (content given by each page) ---------- */
 .ct-band {
-  padding: clamp(80px, 12vh, 130px) var(--ct-pad);
+  padding: clamp(110px, 16vh, 170px) var(--ct-pad);   /* (was 80–130) */
   background: var(--hv-oxblood);
 }
 .ct-band .hv-head-text p { color: #e8d9d5; }
@@ -245,7 +252,7 @@
 .ct-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ct-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ct-steps li,
-.ct-duo li { padding-top: 22px; border-top: 1px solid rgba(226, 204, 152, .35); }
+.ct-duo li { padding-top: 22px; }   /* (no line above: no borders) */
 .ct-steps small,
 .ct-duo small {
   display: block;
@@ -270,7 +277,7 @@
 }
 
 /* ---------- 6. Call to action ---------- */
-.ct-cta { padding: clamp(90px, 14vh, 150px) var(--ct-pad); }
+.ct-cta { padding: clamp(120px, 18vh, 190px) var(--ct-pad); }   /* (was 90–150) */
 .ct-cta .hv-head { margin-bottom: 0; }
 .ct-cta .hv-btn,
 .ct-band .hv-btn { margin-top: 26px; }

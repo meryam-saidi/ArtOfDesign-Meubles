@@ -1,0 +1,32 @@
+/* ==========================================================================
+   footer-oxblood.css — the footer's new look (footer.css stays untouched):
+   "ART OF DESIGN" in Philosopher bold, only A and D stretch.
+   - every page: the footer is dark, like the rest of the site;
+   - the landing only: the footer is oxblood (it continues the contact).
+   ========================================================================== */
+
+/* Every page: dark, the main colour of the site (no gradient, no edge after a dark page) */
+.hf {
+  background: var(--hv-void);
+}
+/* On the landing, the contact is oxblood: the footer continues it */
+body:has(.hl-tail) .hf {
+  background: var(--hv-oxblood);
+}
+
+/* the word: Philosopher bold (the font of our buttons), sized so the word fills the width */
+.hf-word {
+  font: 700 clamp(46px, 12.1vw, 230px)/.8 'Philosopher', serif;
+  letter-spacing: 0;
+}
+.hf-sp { width: .22em; }
+
+/* links and texts (no line above the copyright: no edges) */
+.hf-col h3 { color: var(--hv-gold); }
+.hf-col a:hover { color: var(--hv-gold-hi); }
+.hf-bottom { border-top: 0; }
+
+/* on the oxblood of the landing: lighter colours so they stay readable */
+body:has(.hl-tail) .hf-col h3 { color: var(--hv-gold-hi); }
+body:has(.hl-tail) .hf-col a { color: #e8d9d5; }
+body:has(.hl-tail) .hf-bottom { color: #c9a9a4; }

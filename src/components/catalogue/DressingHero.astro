@@ -1,0 +1,321 @@
+---
+/**
+ * DressingHero.astro — hero of the Dressings page: a walnut dressing floating in the void.
+ * Same idea as IslandHero (Cuisines): the hero is pinned, and while we scroll
+ *   - the dressing turns from a front view to a three-quarter view and slides to the right,
+ *   - the text arrives on the left.
+ *
+ * The dressing: 3 tall columns in dark walnut behind smoked-glass doors, lit from inside
+ * by warm LED strips: shelves with folded clothes on the left, a brass rail with hanging
+ * clothes in the middle, bags on the right, drawers at the bottom.
+ * The walnut is ONE big board (/public/images/island/walnut.jpg), mapped like real veneer:
+ * the grain continues from one panel to the next, nothing repeats.
+ * Same CSS as the Cuisines hero (island-hero.css), same fallback (poster) without 3D.
+ */
+import '../../styles/catalogue/island-hero.css';
+
+interface Props {
+  label: string;
+  heading: string;
+  text: string;
+  poster: string;
+}
+const { label, heading, text, poster } = Astro.props;
+---
+
+<section class="ih" aria-label={heading}>
+  <div class="ih-stage">
+    <canvas class="ih-canvas" aria-hidden="true"></canvas>
+    <img class="ih-poster" src={poster} alt="" />
+
+    <div class="ih-intro">
+      <p class="hv-label">{label}</p>
+      <h1 class="ih-title">{heading}</h1>
+    </div>
+
+    <div class="ih-copy">
+      <p class="ih-text">{text}</p>
+      <a class="hv-link" href="#modeles">Découvrir nos modèles</a>
+    </div>
+
+    <div class="ih-hint" aria-hidden="true"></div>
+  </div>
+</section>
+
+<script>
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.ih')!;
+  const canvas = section.querySelector<HTMLCanvasElement>('.ih-canvas')!;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasWebGL = (() => {
+    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+  })();
+
+  if (hasWebGL && !reduce) {
+    section.classList.add('is-3d');
+    build();
+  }
+
+  function build() {
+    /* ======================================================================
+       1. Renderer, scene, camera (same settings as the Cuisines island)
+       ====================================================================== */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.28;
+
+    // the dressing is tall: the camera is further away and looks at its middle
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
+    camera.position.set(0, 1.7, 9.6);
+    const target = new THREE.Vector3(0, 1.62, 0);   // looking above its middle = it sits lower, under the title
+    camera.lookAt(target);
+
+    /* ======================================================================
+       2. Lights: a soft key from above-front, a warm gold rim from behind,
+          and inside each column a small warm light (the LED glow on the back panel)
+       ====================================================================== */
+    const key = new THREE.SpotLight(0xfff1dc, 120, 0, Math.PI / 7, 0.9, 1.6);
+    key.position.set(-1.8, 5.5, 3.6);
+    key.target.position.set(0, 0.8, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0004;
+    scene.add(key, key.target);
+
+    const rim = new THREE.DirectionalLight(0xe2cc98, 1.4);
+    rim.position.set(3, 3, -3.5);
+    scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1210, 0.1));
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.55 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    /* ======================================================================
+       3. Materials
+       ====================================================================== */
+    const loader = new THREE.TextureLoader();
+    const wood = loader.load('/images/island/walnut.jpg');
+    wood.colorSpace = THREE.SRGBColorSpace;
+    wood.wrapS = wood.wrapT = THREE.MirroredRepeatWrapping;
+    wood.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+    const walnut = new THREE.MeshPhysicalMaterial({ map: wood, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.35 });
+    const walnutInside = new THREE.MeshPhysicalMaterial({ map: wood, color: 0x9a8a80, roughness: 0.6 });   // a bit darker inside
+    const plinth = new THREE.MeshStandardMaterial({ color: 0x060606, roughness: 0.8 });
+    const brass = new THREE.MeshStandardMaterial({ color: 0xb48c55, metalness: 1, roughness: 0.28 });
+    // smoked glass: dark, see-through, with sharp reflections (clearcoat)
+    const glass = new THREE.MeshPhysicalMaterial({
+      color: 0x1d1a16, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.38,
+      clearcoat: 1, clearcoatRoughness: 0.02, depthWrite: false,
+    });
+    // the LED strips: they glow by themselves (toneMapped false = they keep their warm colour)
+    const led = new THREE.MeshBasicMaterial({ color: 0xffd8a0, toneMapped: false });
+    // clothes and bags: soft fabric / leather colours (cloth = rough, leather = a bit of sheen)
+    const cloth = (c: number) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.95 });
+    const leather = (c: number) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.3 });
+
+    /* ======================================================================
+       4. The dressing (metres): 2.4 wide, 2.4 high, 0.6 deep — 3 columns of 0.8
+       ====================================================================== */
+    const unit = new THREE.Group();
+    scene.add(unit);
+
+    const W = 2.4, H = 2.4, D = 0.6, PL = 0.08, T = 0.025, COL = W / 3;
+
+    // "Veneer" mapping: each face reads the part of ONE big walnut board (2.4 m wide, 2.6 m high)
+    // that is at its real place → the grain continues from one panel to the next.
+    const BOARD_W = 2.4, BOARD_H = 2.6;
+    function veneerUV(geo: THREE.BufferGeometry, ox: number, oy: number, oz: number) {
+      const pos = geo.attributes.position, nor = geo.attributes.normal, uv = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i) + ox, py = pos.getY(i) + oy, pz = pos.getZ(i) + oz;
+        const nx = Math.abs(nor.getX(i)), ny = Math.abs(nor.getY(i)), nz = Math.abs(nor.getZ(i));
+        let u: number, v: number;
+        if (nz >= nx && nz >= ny) { u = (px + W / 2) / BOARD_W; v = py / BOARD_H; }          // front / back
+        else if (nx >= ny) { u = 0.6 + (pz + D / 2) / BOARD_W; v = py / BOARD_H; }           // sides
+        else { u = (px + W / 2) / BOARD_W; v = 0.2 + (pz + D / 2) / BOARD_H; }               // tops of shelves
+        uv.setXY(i, u, v);
+      }
+      uv.needsUpdate = true;
+    }
+
+    const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, shadow = true) => {
+      const r = Math.min(0.002, w / 3, h / 3, d / 3);
+      const geo = new RoundedBoxGeometry(w, h, d, 3, r);
+      if ((mat as THREE.MeshPhysicalMaterial).map === wood) veneerUV(geo, x, y, z);
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = shadow;
+      m.receiveShadow = true;
+      unit.add(m);
+      return m;
+    };
+
+    // carcass
+    box(W - 0.08, PL, D - 0.08, plinth, 0, PL / 2, 0);                               // recessed plinth
+    box(T, H - PL, D, walnut, -W / 2 + T / 2, PL + (H - PL) / 2, 0);                   // left side
+    box(T, H - PL, D, walnut, W / 2 - T / 2, PL + (H - PL) / 2, 0);                    // right side
+    box(W, T, D, walnut, 0, H - T / 2, 0);                                              // top
+    box(W, T, D, walnut, 0, PL + T / 2, 0);                                             // bottom
+    box(W - 2 * T, H - PL - 2 * T, 0.012, walnutInside, 0, PL + (H - PL) / 2, -D / 2 + 0.006);   // back panel
+    for (const k of [1, 2]) box(T, H - PL - 2 * T, D - 0.02, walnut, -W / 2 + COL * k, PL + (H - PL) / 2, -0.01);   // dividers
+
+    // drawers at the bottom of each column (two per column), walnut fronts with a thin brass pull
+    const DRW = 0.2;
+    for (let c = 0; c < 3; c++) {
+      const cx = -W / 2 + COL * (c + 0.5);
+      for (let k = 0; k < 2; k++) {
+        const y = PL + T + DRW * (k + 0.5);
+        box(COL - T - 0.006, DRW - 0.006, 0.02, walnut, cx, y, D / 2 - 0.01);
+        box(0.22, 0.008, 0.012, brass, cx, y + DRW / 2 - 0.03, D / 2 + 0.006, false);
+      }
+    }
+    const shelfBase = PL + T + DRW * 2;                       // the glass doors start above the drawers
+    box(W - 2 * T, T, D - 0.03, walnut, 0, shelfBase + T / 2, -0.015);
+
+    // shelves + LED strip under the front edge of each shelf
+    const shelf = (cx: number, y: number) => {
+      box(COL - T - 0.004, 0.022, D - 0.06, walnut, cx, y, -0.03);
+      box(COL - T - 0.06, 0.006, 0.012, led, cx, y - 0.015, D / 2 - 0.08, false);
+    };
+    const left = -W / 2 + COL / 2, mid = 0, right = W / 2 - COL / 2;
+    const levels = [shelfBase + 0.42, shelfBase + 0.82, shelfBase + 1.22, shelfBase + 1.6];
+    levels.forEach((y) => { shelf(left, y); shelf(right, y); });
+    shelf(mid, shelfBase + 1.62);                                // only a top shelf in the middle (hanging space)
+
+    // left column: folded clothes, in small stacks
+    const folded = [0x2a2a2c, 0xcfc6b6, 0x6b5a48, 0x8c8478, 0x1d2330, 0xb9ad98];
+    [shelfBase + 0.02, ...levels.slice(0, 3)].forEach((y, li) => {
+      for (let s = 0; s < 2; s++) {
+        let yy = y + 0.022;
+        const n = 3 + ((li + s) % 3);
+        for (let f = 0; f < n; f++) {
+          const th = 0.035 + ((f * 7 + li) % 3) * 0.006;
+          const g = box(0.3, th, 0.32, cloth(folded[(f + li * 2 + s) % folded.length]), left - 0.17 + s * 0.34, yy + th / 2, 0, true);
+          g.rotation.y = (((f * 13 + s * 7) % 5) - 2) * 0.01;    // stacks are never perfectly aligned
+          yy += th;
+        }
+      }
+    });
+
+    // middle column: a brass rail with hanging clothes
+    const railY = shelfBase + 1.5;
+    const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, COL - T - 0.02, 20), brass);
+    rail.rotation.z = Math.PI / 2;
+    rail.position.set(mid, railY, -0.02);
+    unit.add(rail);
+    // seen from the front, a hanging garment shows its side: a fairly thick, long shape
+    const hanging = [0x8a6a48, 0x141414, 0xd6cfbf, 0x4f4f52, 0x1e2433, 0x6d2a2e, 0x2b2b2d, 0xb9ad98];
+    const step = (COL - T - 0.12) / (hanging.length - 1);
+    hanging.forEach((c, k) => {
+      const x = mid - (COL - T - 0.12) / 2 + k * step;
+      const len = 0.72 + ((k * 5) % 4) * 0.12;                   // coats, shirts, dresses: not all the same length
+      const thick = 0.055 + ((k * 3) % 3) * 0.012;               // a coat is thicker than a shirt
+      const g = box(thick, len, 0.44, cloth(c), x, railY - 0.04 - len / 2, -0.02);
+      g.rotation.y = (((k * 11) % 5) - 2) * 0.05;
+      // the hanger hook, in brass
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.003, 8, 16, Math.PI * 1.4), brass);
+      hook.position.set(x, railY + 0.006, -0.02);
+      hook.rotation.y = Math.PI / 2;
+      unit.add(hook);
+    });
+
+    // right column: bags and boxes
+    const bag = (x: number, y: number, w: number, h: number, c: number) => {
+      box(w, h, 0.14, leather(c), x, y + h / 2, 0.02);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(w * 0.28, 0.006, 8, 24, Math.PI), leather(c));
+      handle.position.set(x, y + h, 0.02);
+      unit.add(handle);
+    };
+    bag(right - 0.16, levels[0] + 0.011, 0.26, 0.2, 0x6d2a2e);
+    bag(right + 0.17, levels[0] + 0.011, 0.22, 0.17, 0x2a1d16);
+    bag(right, levels[1] + 0.011, 0.32, 0.22, 0xb59a74);
+    box(0.3, 0.12, 0.34, leather(0x1a1a1a), right - 0.15, levels[2] + 0.011 + 0.06, 0);   // shoe boxes
+    box(0.3, 0.12, 0.34, leather(0x1a1a1a), right + 0.17, levels[2] + 0.011 + 0.06, 0);
+    box(0.3, 0.12, 0.34, leather(0xcfc6b6), right - 0.15, levels[2] + 0.011 + 0.18, 0);
+    bag(right - 0.05, shelfBase + 0.022, 0.36, 0.26, 0x141414);
+
+    // warm light inside each column (the LED glow on the walnut)
+    [left, mid, right].forEach((cx) => {
+      const p = new THREE.PointLight(0xffc98a, 1.6, 1.6, 2);
+      p.position.set(cx, shelfBase + 1.0, 0.12);
+      unit.add(p);
+    });
+
+    // smoked-glass doors with a thin brass handle along the inner edge
+    [left, mid, right].forEach((cx, k) => {
+      const gH = H - T - shelfBase - T - 0.01;
+      const door = new THREE.Mesh(new THREE.BoxGeometry(COL - T - 0.008, gH, 0.008), glass);
+      door.position.set(cx, shelfBase + T + gH / 2 + 0.005, D / 2 + 0.006);
+      door.renderOrder = 2;                                       // drawn after what's behind it
+      unit.add(door);
+      const side = k === 2 ? -1 : 1;                              // handles face the middle
+      box(0.008, 0.6, 0.016, brass, cx + side * (COL / 2 - 0.05), shelfBase + 0.95, D / 2 + 0.016, false);
+    });
+
+    /* ======================================================================
+       5. Size
+       ====================================================================== */
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 1 ? 13 : 9.6;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ======================================================================
+       6. The scroll: the dressing only turns and slides
+       ====================================================================== */
+    const state = { turn: 0, slide: 0 };
+    const isWide = () => window.innerWidth >= 900;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 1.6,
+        pin: '.ih-stage',
+        pinType: 'transform',
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.to('.ih-intro', { autoAlpha: 0, y: -40, duration: 2, ease: 'power2.in' }, 0)
+      .to(state, { turn: 1, slide: 1, duration: 6, ease: 'power2.inOut' }, 0.5)
+      .fromTo('.ih-copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 2, ease: 'power2.out' }, 6.5)
+      .to('.ih-hint', { autoAlpha: 0, duration: 1 }, 0)
+      .to({}, { duration: 0.01 }, 10);
+
+    /* ======================================================================
+       7. Drawing, only while the hero is on screen
+       ====================================================================== */
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(section);
+    gsap.ticker.add(() => {
+      if (!visible) return;
+      unit.rotation.y = -0.6 * state.turn;
+      unit.position.x = (isWide() ? 0.78 : 0) * state.slide;
+      renderer.render(scene, camera);
+    });
+  }
+</script>

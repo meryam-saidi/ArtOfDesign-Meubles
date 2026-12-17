@@ -12,7 +12,15 @@
  * In Tunisia we call people back: the phone is required, the email is optional.
  */
 import '../../styles/sections/contact.css';
+import '../../styles/sections/contact-calm.css';
 import ShowroomMap from './ShowroomMap.astro';
+
+interface Props {
+  // true = the landing's calm version: no panel, form on the background, calmer map
+  // (see contact-calm.css). The /v2/contact page doesn't pass it and keeps its look.
+  calm?: boolean;
+}
+const { calm = false } = Astro.props;
 
 const FORM_ACTION = 'https://formspree.io/f/xykqlqjo';
 // Opens our showroom (the "Art of Design" place) in Google Maps — on a phone, in the Maps app
@@ -33,7 +41,7 @@ const socials = [
 ];
 ---
 
-<section id="contact" class="hc" aria-label="Contact">
+<section id="contact" class:list={['hc', { 'hc--calm': calm }]} aria-label="Contact">
   <!-- Same opening as the other sections: title on the left, paragraph on the right -->
   <header class="hv-head hc-head">
     <h2 class="hv-title">Et si nous imaginions la suite ensemble ?</h2>
@@ -102,7 +110,7 @@ const socials = [
 
         <div class="hc-actions">
           <button class="hv-btn hc-send" type="submit">Envoyer</button>
-          <span class="hc-note">Nous vous appelons sous 48 h.</span>
+          <span class="hc-note">Nous vous appelons sous 48 h · <a href="tel:+21652205530">+216 52 205 530</a></span>
         </div>
         <p class="hc-status" id="hcStatus" role="status"></p>
       </form>

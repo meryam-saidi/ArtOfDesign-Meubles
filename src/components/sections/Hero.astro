@@ -5,15 +5,29 @@
  *  - an empty box bottom-left with [data-logo-anchor]: layout/Header.astro reads its
  *    position/size and draws the BIG logo there, then makes it travel up;
  *  - title, text and the two actions on the right, at the bottom.
+ *
+ * Calm version (default): a still photo instead of the video.
+ * The video is still here: <Hero video /> brings it back.
  */
 import '../../styles/sections/hero.css';
+import '../../styles/sections/hero-still.css';
+
+interface Props {
+  video?: boolean;   // true = the old background video
+  image?: string;    // the still photo (when video is false)
+}
+const { video = false, image = '/images/landing/hero.webp' } = Astro.props;
 ---
 
-<section class="hv-hero" aria-label="Accueil">
+<section class:list={['hv-hero', { 'hv-hero--still': !video }]} aria-label="Accueil">
   <div class="hv-hero-media">
-    <video autoplay muted loop playsinline preload="metadata">
-      <source src="/videos/hero_video.mp4" type="video/mp4" />
-    </video>
+    {video ? (
+      <video autoplay muted loop playsinline preload="metadata">
+        <source src="/videos/hero_video.mp4" type="video/mp4" />
+      </video>
+    ) : (
+      <img src={image} alt="" fetchpriority="high" decoding="async" />
+    )}
   </div>
 
   <!-- Where the big logo sits at the start. Empty on purpose. -->
@@ -55,7 +69,8 @@ import '../../styles/sections/hero.css';
 
     // While we scroll away from the hero: the video zooms a little and the
     // text leaves a bit faster than the page (small depth effect = parallax)
-    gsap.to('.hv-hero-media video', {
+    // (the photo or the video: whichever is there)
+    gsap.to('.hv-hero-media > *', {
       scale: 1.08, ease: 'none',
       scrollTrigger: { trigger: '.hv-hero', start: 'top top', end: 'bottom top', scrub: true },
     });

@@ -6,6 +6,7 @@
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
+import IslandHero from '../../components/catalogue/IslandHero.astro';
 // API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
 import { getCuisinesWithFallback } from '../../services/catalogFallback';
 import type { CuisineDto } from '../../types/cuisine';
@@ -40,10 +41,17 @@ const items: CatalogItem[] = [...cuisineData]
 ---
 
 <SiteLayout title="Cuisines sur mesure | Art Of Design">
+  <!-- the 3D island in the void: it holds the page title, so the catalogue hides its own (hideHead) -->
+  <IslandHero
+    heading="L'art de se retrouver."
+    text="Des espaces où les instants simples deviennent précieux."
+    poster="/images/autres/1.jpg"
+  />
   <Catalogue
+    hideHead
     crumb="Cuisines"
-    heading="Cuisines sur mesure"
-    text="Chaque cuisine est conçue pour votre espace, vos habitudes et votre style : en I, en L, en U ou autour d'un îlot central. Voici quelques-unes de nos créations."
+    heading="L'art de se retrouver."
+    text="Des espaces où les instants simples deviennent précieux."
     image="/images/autres/1.jpg"
     imageAlt="Cuisine sur mesure Art Of Design"
     filters={formes.map(({ id, label }) => ({ id, label }))}

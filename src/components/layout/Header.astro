@@ -13,8 +13,8 @@ import '../../styles/layout/header.css';
 const links = [
   { small: 'Accueil', label: 'Art of Design', href: '/v2' },
   { small: 'Univers', label: 'Cuisines', href: '/v2/cuisines' },
-  { small: 'Univers', label: 'Dressings', href: '/v2/dressings' },
-  { small: 'Univers', label: 'Kits', href: '/v2/meubles' },
+  { small: '', label: 'Dressings', href: '/v2/dressings' },
+  { small: '', label: 'Kits', href: '/v2/meubles' },
   { small: 'Projets', label: 'Réalisations', href: '/v2/projets' },
   { small: 'Parlons-en', label: 'Contact', href: '/v2/contact' },
 ];
@@ -104,6 +104,11 @@ const links = [
     measure();
 
     const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    // The texts of the logo ("Meuble" + "Art of Design").
+    // In the hero we only show the monogram (calmer); the full logo appears
+    // only at the very end, when it arrives in the navigation.
+    const logoTexts = logo.querySelectorAll<SVGElement>('.hh-lg-txt');
     const easeSize = gsap.parseEase('power1.inOut'); // softer change of size / x
 
     // Every frame (GSAP's ticker), we place the logo by hand.
@@ -118,6 +123,8 @@ const links = [
       const p = gsap.utils.clamp(0, 1, (lineAtTop - line) / (lineAtTop - s.bottom));
       logoProgress = p;
       setSolid(p >= 1);
+      // texts: invisible until 85% of the trip, then they fade in during the last 15%
+      gsap.set(logoTexts, { opacity: gsap.utils.clamp(0, 1, (p - 0.85) / 0.15) });
       const e = easeSize(p);
 
       const width = lerp(a.width, s.width, e);    // big → small
@@ -141,7 +148,8 @@ const links = [
     // Not when the loader is on: its own logo flies here and lands on this one.
     if (!reduce && !document.documentElement.classList.contains('aod-loading')) {
       gsap.from(logo.querySelectorAll('.hh-lg-mono'), { opacity: 0, y: 500, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
-      gsap.from(logo.querySelectorAll('.hh-lg-txt'), { opacity: 0, duration: 1.2, ease: 'power2.out', stagger: 0.03, delay: 0.7 });
+      // (the texts no longer fade in here: they wait for the navigation, see placeLogo)
+      // gsap.from(logo.querySelectorAll('.hh-lg-txt'), { opacity: 0, duration: 1.2, ease: 'power2.out', stagger: 0.03, delay: 0.7 });
     }
   }
 
@@ -173,7 +181,7 @@ const links = [
 
   // how much of the screen the page slides away (in %): 60% on big screens,
   // more on phones, otherwise the menu would be too narrow to read
-  const push = () => (window.innerWidth < 700 ? 82 : 60);
+  const push = () => (window.innerWidth < 700 ? 82 : 60); 
 
   // The menu's own entrance (links + side info). The page movement is done
   // separately in open/close, because its distance depends on the screen size.

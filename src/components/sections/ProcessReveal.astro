@@ -1,0 +1,86 @@
+---
+/**
+ * ProcessReveal.astro — "Et chaque langage commence par une idée".
+ * Same head as every section (title left, the 4 lines right).
+ * Under it, the same kitchen twice, one layer on top of the other:
+ *   - the project = a pencil sketch of it (process-sketch.webp, made from the photo);
+ *   - the reality = the real photo.
+ * At first the real photo shows only in a small rectangle at the bottom. While we scroll
+ * (the section is pinned), the rectangle grows until the real photo covers the whole sketch.
+ * The 4 lines arrive on the right as it grows.
+ * The sketch is made FROM the photo = the two always match exactly.
+ *
+ * Older versions are still in the project: Process.astro, ProcessCalm.astro, ProcessSteps.astro.
+ */
+import '../../styles/sections/process-reveal.css';
+
+const image = '/images/landing/process.webp';
+const sketch = '/images/landing/process-sketch.webp';
+const lines = ["Une idée qu'on écoute,", "qu'on dessine,", "qu'on fabrique,", "et qu'on vous livre."];
+---
+
+<section id="processus" class="hpr" aria-label="Notre processus">
+  <div class="hpr-stage">
+    <header class="hv-head hpr-head">
+      <h2 class="hv-title">Et chaque langage commence par une idée</h2>
+      <div class="hv-head-text">
+        <p class="hpr-lines">{lines.map((l) => <span>{l}</span>)}</p>
+      </div>
+    </header>
+
+    <div class="hpr-frame">
+      <!-- the project (the sketch) -->
+      <img class="hpr-draft" src={sketch} alt="" loading="lazy" decoding="async" />
+      <!-- the reality (the photo): only visible inside the rectangle (--t, --x) -->
+      <img class="hpr-real" src={image} alt="Une cuisine Art of Design réalisée" loading="lazy" decoding="async" />
+      <!-- a thin gold outline around the growing rectangle -->
+      <span class="hpr-edge" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frame = document.querySelector<HTMLElement>('.hpr-frame')!;
+  const lines = document.querySelectorAll<HTMLElement>('.hpr-lines span');
+
+  if (reduce) {
+    // no motion: the reality is fully shown
+    frame.style.setProperty('--t', '0%');
+    frame.style.setProperty('--x', '0%');
+  } else {
+    // The rectangle of the real photo, as "how much we cut" from the photo:
+    // --t = cut from the top, --x = cut from each side (the bottom is never cut).
+    // Start: 80% / 38% = a small rectangle at the bottom, in the middle. End: 0 / 0 = everything.
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.hpr',
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 1.6,
+        pin: '.hpr-stage',
+        pinType: 'transform',   // the pinned stage stays inside #hhPage (menu push)
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // the timeline is 10 units long: 0 → 10 = start → end of the pinned scroll
+    tl.fromTo(frame, { '--t': '80%', '--x': '38%' }, { '--t': '0%', '--x': '0%', duration: 8.5, ease: 'power1.inOut' }, 0.5)
+      // the gold outline fades out once the photo has taken everything
+      .to('.hpr-edge', { opacity: 0, duration: 0.6 }, 8.6);
+    // one line of text each time the colour has risen a quarter more
+    lines.forEach((line, i) => {
+      tl.fromTo(line, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power2.out' }, 0.6 + i * 2);
+    });
+    tl.to({}, { duration: 0.01 }, 10);
+
+    gsap.from('.hpr-head .hv-title', {
+      y: 30, opacity: 0, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.hpr', start: 'top 70%' },
+    });
+  }
+</script>

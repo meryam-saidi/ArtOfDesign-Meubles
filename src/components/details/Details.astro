@@ -99,12 +99,13 @@ const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: d
       <h1 class="pd-name">{short}</h1>
       <p class="pd-full">{nom}</p>
 
-      <p class="pd-price">
-        {price.promo > 0 && <s>{price.old} DT</s>}
-        <span>{price.now} DT</span>
-        {price.promo > 0 && <em>-{price.promo}%</em>}
-        <small>TTC</small>
-      </p>
+      <!-- the price: old price + discount on a small first line, the final price under it -->
+      <div class="pd-price">
+        {price.promo > 0 && (
+          <span class="pd-price-was"><s>{price.old} DT</s><em>-{price.promo}%</em></span>
+        )}
+        <span class="pd-price-now">{price.now} DT <small>TTC</small></span>
+      </div>
 
       {description && <p class="pd-desc">{description}</p>}
 
@@ -219,6 +220,14 @@ const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: d
     </header>
   </section>
 
+  <!-- Price + devis, always within reach: this bar slides up from the bottom when the
+       buttons of the info column have left the screen, and hides again at the final call to action -->
+  <div class="pd-bar" id="pdBar">
+    <span class="pd-bar-name">{short}</span>
+    <span class="pd-bar-price">{price.now} DT</span>
+    <a class="hv-btn pd-bar-btn" href={devisHref}>Devis gratuit</a>
+  </div>
+
   <!-- Full-screen photo viewer -->
   <div class="pd-lightbox" id="pdLightbox" role="dialog" aria-modal="true" aria-label="Photos en grand" hidden>
     <button class="pd-lb-close" aria-label="Fermer">Fermer</button>
@@ -226,11 +235,13 @@ const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: d
     <img class="pd-lb-img" alt="" />
     <button class="pd-lb-arrow pd-lb-next" aria-label="Photo suivante">→</button>
     <span class="pd-lb-count"></span>
-  </div>
+  </div> 
 </div>
 
 <script>
   import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = window.matchMedia('(max-width: 899px)');
@@ -414,4 +425,22 @@ const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: d
       });
     });
   });
+
+  /* ---------- The bar (price + devis) ----------
+     It's "on" between 2 moments of the scroll:
+       - start: the bottom of the info buttons passes the TOP of the screen (they're gone),
+       - end:   the final call to action reaches the BOTTOM of the screen (its own button arrives).
+     So there's never 2 devis buttons on screen at once. */
+  const bar = document.getElementById('pdBar');
+  const actions = document.querySelector('.pd-actions');
+  const cta = document.querySelector('.pd-cta');
+  if (bar && actions && cta) {
+    ScrollTrigger.create({
+      trigger: actions,
+      start: 'bottom top',
+      endTrigger: cta,
+      end: 'top bottom',
+      toggleClass: { targets: bar, className: 'is-on' },
+    });
+  }
 </script>

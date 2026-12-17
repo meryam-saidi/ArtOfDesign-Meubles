@@ -43,8 +43,11 @@ interface Props {
   imageAlt: string;
   filters: CatalogFilter[];
   items: CatalogItem[];
+  // true when the page has its own hero with the title (the Cuisines 3D island):
+  // we then only keep the breadcrumb here, so the title isn't shown twice
+  hideHead?: boolean;
 }
-const { crumb, heading, text, image, filters, items } = Astro.props;
+const { crumb, heading, text, image, filters, items, hideHead = false } = Astro.props;
 
 // how many models in each filter → the small number on each filter
 const count = (id: string) => items.filter((i) => i.group === id).length;
@@ -85,14 +88,16 @@ const first = rows[0];
     <nav class="ct-crumb" aria-label="Fil d'Ariane">
       <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>{crumb}</span>
     </nav>
-    <header class="hv-head ct-head">
-      <h1 class="hv-title">{heading}</h1>
-      <div class="hv-head-text"><p>{text}</p></div>
-    </header>
+    {!hideHead && (
+      <header class="hv-head ct-head">
+        <h1 class="hv-title">{heading}</h1>
+        <div class="hv-head-text"><p>{text}</p></div>
+      </header>
+    )}
   </section>
 
   {first ? (
-    <section class="ct-list" aria-label="Nos modèles">
+    <section class="ct-list" id="modeles" aria-label="Nos modèles">
       <!-- 2. Filters -->
       <div class="ct-bar">
         <div class="ct-chips" role="group" aria-label="Filtrer les modèles">
@@ -122,7 +127,7 @@ const first = rows[0];
           <div class="ct-caption">
             <span class="ct-cap-tag">{first.tag}</span>
             <span class="ct-cap-name">{first.short}</span>
-            <span class="ct-cap-link">Voir le modèle</span>
+            <span class="hv-link ct-cap-link">Voir le modèle</span>
           </div>
         </a>
 

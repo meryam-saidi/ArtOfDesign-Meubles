@@ -95,15 +95,17 @@ const univers = [
   });
 
   /* ---------- Entrance ----------
-     The panels rise one after the other: clip-path "inset(100% 0 0 0)" cuts
-     everything from the top (invisible), "inset(0)" shows everything. */
+     The panels are revealed from the RIGHT, one after the other:
+     clip-path "inset(0 0 0 100%)" cuts everything from the left (invisible),
+     "inset(0)" shows everything → the visible part grows from the right edge to the left.
+     (before: "inset(100% 0 0 0)" = revealed from the bottom) */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     gsap.from('.hu-head > *', {
       y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
       scrollTrigger: { trigger: '.hu', start: 'top 75%' },
     });
     gsap.fromTo('.hu-panel',
-      { clipPath: 'inset(100% 0% 0% 0%)' },
+      { clipPath: 'inset(0% 0% 0% 100%)' },
       {
         clipPath: 'inset(0% 0% 0% 0%)', duration: 1.4, ease: 'expo.inOut', stagger: 0.12,
         scrollTrigger: { trigger: '.hu-panels', start: 'top 80%' },

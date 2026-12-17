@@ -1,0 +1,87 @@
+---
+/**
+ * ProcessCalm.astro — the Process, in the same pattern as every section:
+ * title on the left, short gold line + the 4 lines on the right, and the light under them.
+ *
+ * The section is pinned (it stays on screen while we scroll):
+ *   1) only the title, in the dark;
+ *   2) the light opens under it, and the 4 lines arrive one by one on the right;
+ *   3) full light: the photo melts into the black at its edges (no visible frame).
+ *
+ * The old version (Process.astro, "Avant la lumière…") is untouched: swap it back in index.astro if needed.
+ */
+import '../../styles/sections/process-calm.css';
+
+const image = '/images/autres/kitchen_categorie.jpg';
+const lines = ["Une idée qu'on écoute,", "qu'on dessine,", "qu'on fabrique,", "et qu'on vous livre."];
+---
+
+<section id="processus" class="hpc" aria-label="Notre processus">
+  <div class="hpc-stage">
+    <header class="hv-head hpc-head">
+      <h2 class="hv-title">Et chaque langage commence par une idée</h2>
+      <div class="hv-head-text">
+        <p class="hpc-lines">
+          {lines.map((l) => <span>{l}</span>)}
+        </p>
+      </div>
+    </header>
+
+    <!-- The light: a soft circle that grows (--r), the photo only shows inside it -->
+    <div class="hpc-light">
+      <img src={image} alt="Une cuisine Art of Design réalisée" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const light = document.querySelector<HTMLElement>('.hpc-light')!;
+  const lines = document.querySelectorAll<HTMLElement>('.hpc-lines span');
+
+  // the biggest the circle needs to be: half the light box's diagonal
+  // (+ a bit, so the soft edge of the mask still fades out INSIDE the box)
+  const fullRadius = () => {
+    const r = light.getBoundingClientRect();
+    return Math.hypot(r.width, r.height) * 0.62;
+  };
+
+  if (reduce) {
+    // no motion: everything is shown at once
+    light.style.setProperty('--r', fullRadius() + 'px');
+  } else {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '.hpc',
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 2.2,
+        pin: '.hpc-stage',
+        // "transform" pin: the pinned stage stays inside #hhPage,
+        // so it still moves with the page when the menu opens
+        pinType: 'transform',
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+
+    // The timeline is 10 units long (0 → 10 = start → end of the pinned scroll)
+    // 0 → 1.2 : the title alone, in the dark (nothing moves)
+    // 1.2 → 8 : the light grows, the lines arrive one by one
+    // 8 → 10  : full light, we just let it breathe before the page moves on
+    tl.fromTo(light, { '--r': '0px' }, { '--r': () => fullRadius() + 'px', duration: 6.8, ease: 'power1.inOut' }, 1.2);
+    lines.forEach((line, i) => {
+      tl.fromTo(line, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.9, ease: 'power2.out' }, 1.6 + i * 1.6);
+    });
+    tl.to({}, { duration: 0.01 }, 10);
+
+    // the title appears softly when we arrive (like the other sections)
+    gsap.from('.hpc-head .hv-title', {
+      y: 30, opacity: 0, duration: 1.1, ease: 'power3.out',
+      scrollTrigger: { trigger: '.hpc', start: 'top 70%' },
+    });
+  }
+</script>

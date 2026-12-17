@@ -89,7 +89,7 @@
   place-items: center;
   padding: 0;
   background: rgba(11, 11, 12, .8);
-  border: 1px solid rgba(193, 168, 112, .5);
+  border: 0;                          /* (no border: just a dark round) */
   border-radius: 50%;
   font-size: 13px;
   color: var(--hv-gold);
@@ -106,21 +106,21 @@
   padding: 0;
   overflow: hidden;
   background: #141413;
-  border: 1px solid transparent;
+  border: 0;
   cursor: pointer;
-  opacity: .5;
-  transition: opacity .35s var(--hv-ease), border-color .35s var(--hv-ease);
+  opacity: .4;
+  transition: opacity .35s var(--hv-ease);
 }
 .pd-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
 .pd-thumb:hover { opacity: .85; }
-.pd-thumb.is-on { opacity: 1; border-color: var(--hv-gold); }
+.pd-thumb.is-on { opacity: 1; }   /* (no gold frame: the active one is the only one fully visible) */
 
 .pd-stage { position: relative; }   /* holds the photos + the counter */
 /* the big frame: all photos on top of each other, the chosen one fades in */
 .pd-track {
   position: relative;
   aspect-ratio: 4 / 3.4;
-  max-height: min(72vh, 680px);
+  max-height: min(80vh, 780px);       /* (was 72vh / 680px: a bigger photo) */
   overflow: hidden;
   background: #141413;
 }
@@ -135,7 +135,11 @@
   transition: opacity .7s var(--hv-ease);
 }
 .pd-slide.is-on { opacity: 1; z-index: 1; }
-.pd-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-slide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 1.4s var(--hv-ease); }
+/* a gentle zoom on the photo under the mouse (a click still opens it full screen) */
+@media (hover: hover) {
+  .pd-slide.is-on:hover img { transform: scale(1.04); }
+}
 
 .pd-count {
   position: absolute;
@@ -160,24 +164,16 @@
   text-transform: uppercase;
   color: var(--hv-gold);
 }
-.pd-name { margin: 0; font: 300 clamp(28px, 2.6vw, 40px)/1.15 var(--hv-serif); }
+/* the name in our title style: Montserrat light, uppercase, not too big */
+.pd-name { margin: 0; font: 300 clamp(20px, 1.7vw, 26px)/1.35 var(--hv-sans); letter-spacing: .06em; text-transform: uppercase; }
 .pd-full { margin: 10px 0 0; font-size: 12px; letter-spacing: .04em; color: var(--hv-grey); }
 
-.pd-price {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-  margin: 26px 0 0;
-  padding: 18px 0;
-  border-top: 1px solid rgba(239, 232, 218, .12);
-  border-bottom: 1px solid rgba(239, 232, 218, .12);
-  font-size: 20px;
-  letter-spacing: .03em;
-}
-.pd-price s { font-size: 14px; color: rgba(239, 232, 218, .45); }
-.pd-price em { font-style: normal; font-size: 13px; color: var(--hv-gold); }
-.pd-price small { font-size: 10px; letter-spacing: .2em; color: var(--hv-grey); }
+.pd-price { display: grid; gap: 8px; margin: 30px 0 0; }   /* (no lines above/under: no borders) */
+.pd-price-was { display: flex; gap: 10px; align-items: baseline; font-size: 13px; }
+.pd-price-was s { color: rgba(239, 232, 218, .45); }
+.pd-price-was em { font-style: normal; color: var(--hv-wine); }   /* the discount in wine, like the catalogue */
+.pd-price-now { font: 300 clamp(26px, 2.2vw, 32px)/1 var(--hv-sans); letter-spacing: .03em; }
+.pd-price-now small { margin-left: 6px; font-size: 10px; letter-spacing: .2em; color: var(--hv-grey); }
 
 .pd-desc { margin: 22px 0 0; font-size: 14px; line-height: 1.8; color: #cfc8bc; }
 
@@ -215,7 +211,7 @@
   display: block;
   height: 0;                         /* opened by the script */
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 0px;
   background: #1a1a19;
 }
 .pd-sw-strip img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -225,16 +221,13 @@
   aspect-ratio: 1;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 0px;
   background: #2a2a2a;               /* replaced by the texture's average colour (script) */
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08);
-  outline: 1px solid transparent;
-  outline-offset: 3px;
   cursor: pointer;
-  transition: outline-color .3s var(--hv-ease), transform .4s var(--hv-ease);
+  transition: transform .4s var(--hv-ease);
 }
 .pd-sw-box:hover { transform: translateY(-2px); }
-.pd-swatch.is-open .pd-sw-box { outline-color: var(--hv-gold); }
+.pd-swatch.is-open .pd-sw-box { transform: translateY(-2px); }   /* (no gold frame: the open texture above shows it) */
 /* always room for 2 lines, so every box sits on the same line (even "Chêne naturel") */
 .pd-sw-name { min-height: 2.6em; font-size: 10px; line-height: 1.3; letter-spacing: .04em; text-align: center; color: var(--hv-grey); overflow-wrap: anywhere; }
 .pd-swatch.is-open .pd-sw-name { color: var(--hv-ivory); }
@@ -254,7 +247,7 @@
 .pd-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; margin-top: 30px; }
 
 /* ---------- 3. Composition ---------- */
-.pd-compo { padding: clamp(100px, 15vh, 160px) 0 0; }
+.pd-compo { padding: clamp(130px, 19vh, 200px) 0 0; }   /* (was 100–160: more space) */
 .pd-compo .hv-head { margin-bottom: clamp(36px, 6vh, 56px); }
 .pd-compo-list {
   columns: 3 260px;
@@ -268,7 +261,7 @@
   gap: 16px;
   break-inside: avoid;
   padding: 14px 0;
-  border-bottom: 1px solid rgba(239, 232, 218, .1);
+  border-bottom: 1px solid rgba(239, 232, 218, .06);   /* very faint: only to separate the items */
   font-size: 14px;
   line-height: 1.6;
   color: #cfc8bc;
@@ -281,12 +274,12 @@
   gap: clamp(24px, 4vw, 64px);
   margin-top: clamp(44px, 7vh, 70px);
 }
-.pd-finish div { padding-top: 22px; border-top: 1px solid rgba(193, 168, 112, .35); }
+.pd-finish div { padding-top: 22px; }   /* (no line above: no borders) */
 .pd-finish h3 { margin: 0 0 10px; font: 300 clamp(20px, 1.7vw, 25px)/1.3 var(--hv-serif); }
 .pd-finish p { margin: 0; font-size: 14px; line-height: 1.8; color: #cfc8bc; }
 
 /* ---------- 4. Vous aimerez aussi ---------- */
-.pd-related { padding: clamp(100px, 15vh, 160px) 0 0; }
+.pd-related { padding: clamp(130px, 19vh, 200px) 0 0; }   /* (was 100–160) */
 .pd-rel-list {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -302,7 +295,6 @@
   padding-bottom: 16px;
   color: var(--hv-ivory);
   text-decoration: none;
-  border-bottom: 1px solid rgba(239, 232, 218, .12);
 }
 /* the gold line that draws on hover, like the catalogue rows */
 .pd-rel::after {
@@ -318,16 +310,66 @@
   transition: transform .7s var(--hv-ease);
 }
 .pd-rel:hover::after { transform: scaleX(1); }
-.pd-rel-media { display: block; aspect-ratio: 4 / 3; margin-bottom: 8px; overflow: hidden; background: #141413; }
-.pd-rel-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .9s var(--hv-ease); }
-.pd-rel:hover .pd-rel-media img { transform: scale(1.04); }
+.pd-rel::after { display: none; }   /* (no line on hover either: the photo coming into the light is enough) */
+.pd-rel-media { position: relative; display: block; aspect-ratio: 4 / 3; margin-bottom: 8px; overflow: hidden; background: #141413; }
+/* same treatment as the home's Réalisations: a bit darker, less saturated, slightly warm,
+   with a soft vignette — the light kitchens sit better on the black. True colours on hover. */
+.pd-rel-media img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: brightness(.74) saturate(.78) sepia(.14) contrast(1.06);
+  transition: transform .9s var(--hv-ease), filter .8s var(--hv-ease);
+}
+.pd-rel-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse 75% 75% at 50% 45%, transparent 45%, rgba(11, 11, 12, .55) 100%);
+  transition: opacity .8s var(--hv-ease);
+}
+.pd-rel:hover .pd-rel-media img { transform: scale(1.04); filter: brightness(.96) saturate(1) sepia(0) contrast(1); }
+.pd-rel:hover .pd-rel-media::after { opacity: .35; }
 .pd-rel-tag { font: 400 9px/1 var(--hv-sans); letter-spacing: .28em; text-transform: uppercase; color: var(--hv-gold); }
 .pd-rel-name { font: 300 19px/1.25 var(--hv-serif); }
 .pd-rel-price { display: flex; gap: 8px; font-size: 13px; }
 .pd-rel-price s { opacity: .5; font-size: 12px; }
 
 /* ---------- 5. Call to action ---------- */
-.pd-cta { padding: clamp(100px, 15vh, 160px) 0; }
+.pd-cta { padding: clamp(130px, 19vh, 200px) 0; }   /* (was 100–160) */
+
+/* ---------- The bar: price + devis, always within reach ----------
+   Fixed at the bottom, hidden below the screen until the script adds .is-on.
+   Frosted like the header bar, no border. */
+.pd-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;                        /* under the header (50) and the lightbox (200) */
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px var(--pd-pad);
+  background: rgba(11, 11, 12, .72);
+  -webkit-backdrop-filter: blur(16px);
+          backdrop-filter: blur(16px);
+  transform: translateY(100%);
+  transition: transform .6s var(--hv-ease);
+}
+.pd-bar.is-on { transform: translateY(0); }
+.pd-bar-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 300 13px/1 var(--hv-sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+.pd-bar-price { font: 300 18px/1 var(--hv-sans); letter-spacing: .03em; }
+.home-v2 .pd-bar-btn { min-height: 44px; }
 .pd-cta .hv-head { margin-bottom: 0; }
 .pd-cta .hv-btn { margin-top: 26px; }
 
@@ -345,7 +387,8 @@
 .pd-lb-close,
 .pd-lb-arrow {
   position: absolute;
-  padding: 14px;
+  margin-top: 40px;
+  padding: 24px;
   background: none;
   border: 0;
   font: 400 11px/1 var(--hv-sans);
@@ -391,6 +434,8 @@
   .pd-finish { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 599px) {
+  .pd-bar-name { display: none; }
+  .pd-bar { justify-content: space-between; }
   .pd-rel-list { grid-template-columns: minmax(0, 1fr); }
   .pd-lb-arrow { top: auto; bottom: 14px; transform: none; }
 }

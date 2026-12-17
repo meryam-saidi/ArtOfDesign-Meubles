@@ -107,7 +107,7 @@
   justify-content: flex-end;          /* links + info sit at the bottom */
   gap: 48px;
   padding: 120px clamp(22px, 5vw, 80px) clamp(32px, 6vh, 64px) calc(40vw + clamp(28px, 4vw, 64px));
-  background: var(--hv-oxblood-deep);
+  background: var(--hv-oxblood);
   visibility: hidden;                /* GSAP shows it when we open */
   overflow-y: auto;
 }
@@ -131,7 +131,8 @@
   grid-template-columns: 132px auto;  /* small label column + big word */
   align-items: baseline;
   justify-self: start;
-  font: 300 clamp(28px, 3.4vw, 52px)/1.15 var(--hv-serif);
+  font: 300 clamp(28px, 3.4vw, 52px)/1.15 var(--hv-sans);
+  text-transform: uppercase;
   color: var(--hv-ivory);
   text-decoration: none;
   /* we animate "translate" (not "transform") on hover: GSAP uses "transform" for the

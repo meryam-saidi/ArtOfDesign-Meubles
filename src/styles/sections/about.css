@@ -1,0 +1,89 @@
+/* ==========================================================================
+   about.css — "À propos": the material on the left, our figures on the right
+   (the title + paragraph use .hv-head from theme.css, like every section)
+   ========================================================================== */
+
+.ha {
+  /* same side space as the other sections; we keep it in a variable because the
+     photo uses it to go all the way to the left edge of the screen */
+  --ha-side: clamp(20px, 5vw, 80px);
+  background: var(--hv-void);
+  padding: clamp(90px, 14vh, 150px) var(--ha-side) 0;
+}
+
+.ha-body {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(32px, 5vw, 72px);
+}
+
+/* ---------- The material ----------
+   It starts at the very left edge of the screen (negative margin = we cancel the
+   section's padding) and melts into the black on the right and at the bottom:
+   no visible edge, like the rest of the page. */
+.ha-media {
+  position: relative;
+  flex: 0 0 58%;
+  height: clamp(280px, 48vh, 440px);
+  margin: 0 0 0 calc(-1 * var(--ha-side));
+}
+.ha-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.8);
+  /* two fades at once: to the right AND to the bottom.
+     "intersect" = we only keep what BOTH masks keep */
+  -webkit-mask-image: linear-gradient(to right, #000 50%, transparent), linear-gradient(to top, transparent, #000 35%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, #000 50%, transparent), linear-gradient(to top, transparent, #000 35%);
+  mask-composite: intersect;
+}
+.ha-media figcaption {
+  position: absolute;
+  left: var(--ha-side);
+  bottom: 24px;
+  font: 400 10px/1.4 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+
+/* ---------- The figures: short gold line, number, label ---------- */
+.ha-figures {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+.ha-figures li { display: flex; flex-direction: column; gap: 10px; }
+.ha-figures li::before {
+  content: "";
+  width: 40px;
+  height: 1px;
+  /*background: var(--hv-gold);*/
+}
+.ha-figures strong {
+  font: 300 30px/1 var(--hv-sans);
+  letter-spacing: .04em;
+  color: var(--hv-ivory);
+  font-variant-numeric: tabular-nums;   /* all digits the same width: the number doesn't "shake" while counting */
+}
+.ha-figures span {
+  font: 400 11px/1.4 var(--hv-sans);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+
+/* ---------- Phones: the material on top (full width), the figures in a row under it ---------- */
+@media (max-width: 799px) {
+  .ha-body { flex-direction: column; align-items: stretch; gap: 32px; }
+  .ha-media { flex: none; height: 240px; margin-right: calc(-1 * var(--ha-side)); }
+  .ha-figures { flex-direction: row; flex-wrap: wrap; gap: 28px 40px; padding: 0; }
+  .ha-figures strong { font-size: 24px; }
+}

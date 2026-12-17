@@ -1,0 +1,67 @@
+/* ==========================================================================
+   process-reveal.css — the sketch becomes the real photo while we scroll
+   --t / --x (set by the script) = how much of the real photo is cut
+   from the top / from each side: the visible part is a rectangle at the bottom that grows.
+   ========================================================================== */
+
+.hpr { position: relative; background: var(--hv-void); }
+
+/* The pinned stage = one screen: the head on top, the picture fills the rest */
+.hpr-stage {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  /* top: just under the header bar (~88px), so the photo gets as much room as possible */
+  padding: clamp(96px, 12vh, 112px) clamp(20px, 5vw, 80px) clamp(24px, 4vh, 40px);
+  overflow: hidden;
+}
+.hpr-head { margin-bottom: clamp(24px, 4vh, 40px); }
+
+/* the 4 lines on the right: italic serif, one per line (stronger than .hv-head-text p) */
+.home-v2 .hv-head-text p.hpr-lines {
+  margin: 0;
+  font: italic 300 clamp(19px, 1.7vw, 24px)/1.55 var(--hv-serif);
+  color: var(--hv-ivory);
+}
+.hpr-lines span { display: block; }
+
+/* ---------- The picture: sketch underneath, real photo on top ---------- */
+.hpr-frame {
+  --t: 80%;
+  --x: 38%;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.hpr-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the project: the pencil sketch (a bit dimmed so it doesn't glare on the black page) */
+.hpr-draft { filter: brightness(.9); }
+/* the reality: only the rectangle is visible. inset(top right bottom left) */
+.hpr-real { clip-path: inset(var(--t) var(--x) 0 var(--x)); }
+
+/* a thin gold outline that follows the rectangle */
+.hpr-edge {
+  position: absolute;
+  top: var(--t);
+  left: var(--x);
+  right: var(--x);
+  bottom: 0;
+  border: 0px solid var(--hv-gold-hi);
+  border-bottom: 0;
+  box-shadow: 0 0 18px rgba(226, 204, 152, .3);
+  pointer-events: none;
+}
+
+@media (max-width: 799px) {
+  .hpr-stage { padding-top: 90px; }
+  .hpr-frame { margin: 0 calc(-1 * clamp(20px, 5vw, 80px)); }
+}

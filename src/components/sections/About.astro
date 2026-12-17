@@ -1,0 +1,102 @@
+---
+/**
+ * About.astro — "À propos", right after the hero.
+ * Same pattern as every section: title on the left, short gold line + text on the right.
+ * Under it: a close-up of a material (left, melting into the black) and our 3 figures (right).
+ *
+ * The story of the titles:
+ *   L'art d'habiter. → Un art que nous pratiquons, espace par espace → Chaque espace a son propre langage …
+ *
+ * The photo is temporary (a crop of our hero video): replace /images/landing/matiere.webp
+ * with a real close-up from the client (marble, wood, brass…) — same name, nothing else to change.
+ */
+import '../../styles/sections/about.css';
+
+// Our figures: change them here
+const figures = [
+  { value: '10 ans', label: "d'expérience" },
+  { value: '+400', label: 'projets livrés' },
+  { value: '100 %', label: 'sur mesure, fabriqué chez nous' },
+];
+
+// For the counting effect we split each value into: what comes before the number,
+// the number, and what comes after. '+400' → '+', 400, ''   '10 ans' → '', 10, ' ans'
+const split = (v: string) => {
+  const m = v.match(/^(\D*)(\d+)(.*)$/);
+  return m ? { before: m[1], n: Number(m[2]), after: m[3] } : null;
+};
+---
+
+<section id="a-propos" class="ha" aria-label="À propos">
+  <header class="hv-head ha-head">
+    <h2 class="hv-title">Un art que nous pratiquons, espace par espace</h2>
+    <div class="hv-head-text">
+      <p>
+        Art Of Design est né d'une conviction simple : un meuble bien pensé change la façon dont on vit chez soi.
+        De notre atelier à votre intérieur, nous dessinons et fabriquons chaque projet sur mesure, avec la même exigence.
+      </p>
+    </div>
+  </header>
+
+  <div class="ha-body">
+    <figure class="ha-media">
+      <img src="/images/landing/matiere.webp" alt="Gros plan sur une matière Art Of Design" loading="lazy" decoding="async" />
+      <!--<figcaption>Chaque matière, choisie une à une</figcaption>  -->
+    </figure>
+
+    <ul class="ha-figures">
+      {figures.map((f) => {
+        const s = split(f.value);
+        return (
+          <li>
+            <!-- the real value is written in the HTML (no JS = still correct); the script counts up to it -->
+            <strong data-count={s?.n} data-before={s?.before} data-after={s?.after}>{f.value}</strong>
+            <span>{f.label}</span>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  // Calm entrance, like the other sections: no big effect here on purpose
+  // (the only "moments" of the page are the logo and the Process).
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.from('.ha-head > *', {
+      y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.12,
+      scrollTrigger: { trigger: '.ha', start: 'top 75%' },
+    });
+    // the material appears slowly, as if the light was coming on
+    gsap.from('.ha-media img', {
+      opacity: 0, scale: 1.06, duration: 2, ease: 'power2.out',
+      scrollTrigger: { trigger: '.ha-body', start: 'top 80%' },
+    });
+    // The numbers count up from 0 when the figures arrive on screen (once).
+    // We tween a simple object { v } and write the rounded value in the text at every step.
+    document.querySelectorAll<HTMLElement>('.ha-figures [data-count]').forEach((el, i) => {
+      const end = Number(el.dataset.count);
+      const before = el.dataset.before ?? '';
+      const after = el.dataset.after ?? '';
+      const counter = { v: 0 };
+      el.textContent = before + '0' + after;
+      gsap.to(counter, {
+        v: end,
+        duration: 1.8,
+        delay: i * 0.15,                    // same rhythm as the figures' entrance
+        ease: 'power2.out',                 // fast at first, slows down near the end
+        onUpdate: () => { el.textContent = before + Math.round(counter.v) + after; },
+        scrollTrigger: { trigger: '.ha-figures', start: 'top 85%', once: true },
+      });
+    });
+
+    gsap.from('.ha-figures li', {
+      y: 24, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.15,
+      scrollTrigger: { trigger: '.ha-figures', start: 'top 85%' },
+    });
+  }
+</script>

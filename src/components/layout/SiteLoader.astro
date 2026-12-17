@@ -1,7 +1,8 @@
 ---
 /**
  * SiteLoader.astro — the loading screen, shown ONCE per visit (first page only).
- *   1. black screen, our monogram draws itself in gold (outline), then fills;
+ *   1. black screen, our monogram draws itself in gold (outline), then fills
+ *      (the monogram ONLY: no texts, so it lands on the hero's monogram exactly);
  *      a small counter goes 0 → 100 %,
  *   2. when the page is ready, the black lifts like a curtain and the logo
  *      flies to the exact place of the real logo (big in the hero, or small
@@ -46,8 +47,10 @@ import '../../styles/layout/transitions.css';
     mono.forEach((p) => p.setAttribute('pathLength', '1'));
     const draw = gsap.timeline()
       .fromTo(mono, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' })
-      .to(mono, { fillOpacity: 1, duration: 0.6, ease: 'power1.out' }, '-=0.3')
-      .to(txt, { opacity: 1, duration: 0.6 }, '-=0.3');
+      .to(mono, { fillOpacity: 1, duration: 0.6, ease: 'power1.out' }, '-=0.3');
+    // the texts of the logo stay hidden: in the hero we only show the monogram,
+    // so the loader's logo and the hero's logo are the same (they appear in the navigation later)
+    gsap.set(txt, { opacity: 0 });
 
     /* 2. The counter: it climbs to 90 % on its own, and goes to 100 % only
        when the page is really loaded (or after 5 s, so nobody waits forever). */
