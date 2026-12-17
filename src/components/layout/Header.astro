@@ -12,11 +12,11 @@ import '../../styles/layout/header.css';
 
 const links = [
   { small: 'Accueil', label: 'Art of Design', href: '/v2' },
-  { small: 'Univers', label: 'Cuisines', href: '/cuisines' },
-  { small: 'Univers', label: 'Dressings', href: '/dressing' },
-  { small: 'Univers', label: 'Kits', href: '/meubles' },
-  { small: 'Projets', label: 'Réalisations', href: '/projets' },
-  { small: 'Parlons-en', label: 'Contact', href: '/contact' },
+  { small: 'Univers', label: 'Cuisines', href: '/v2/cuisines' },
+  { small: 'Univers', label: 'Dressings', href: '/v2/dressings' },
+  { small: 'Univers', label: 'Kits', href: '/v2/meubles' },
+  { small: 'Projets', label: 'Réalisations', href: '/v2/projets' },
+  { small: 'Parlons-en', label: 'Contact', href: '/v2/contact' },
 ];
 ---
 
@@ -34,7 +34,7 @@ const links = [
 <div class="hh-bar" aria-hidden="true"></div>
 
 <a id="hhLogo" class="hh-logo" href="/v2" aria-label="Art of Design — accueil">
-  <Logo />
+  <Logo idPrefix="aodMono" />
 </a>
 
 <!-- Dark veil over the strip of the site that stays visible; a click on it closes the menu -->
@@ -138,11 +138,15 @@ const links = [
 
     // First seconds on the page (time-based, not scroll): the monogram rises,
     // then the texts of the logo fade in.
-    if (!reduce) {
+    // Not when the loader is on: its own logo flies here and lands on this one.
+    if (!reduce && !document.documentElement.classList.contains('aod-loading')) {
       gsap.from(logo.querySelectorAll('.hh-lg-mono'), { opacity: 0, y: 500, duration: 1.6, ease: 'expo.out', stagger: 0.12, delay: 0.2 });
       gsap.from(logo.querySelectorAll('.hh-lg-txt'), { opacity: 0, duration: 1.2, ease: 'power2.out', stagger: 0.03, delay: 0.7 });
     }
   }
+
+  // the logo is now at its real place (big in the hero or small in the slot): we show it
+  logo.classList.add('is-ready');
 
   if (!anchor) {
     const onScroll = () => setSolid(window.scrollY > 10);

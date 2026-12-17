@@ -1,0 +1,74 @@
+/* ==========================================================================
+   transitions.css — loader (".ld") and page transition (".pt")
+   The classes on <html> are added by the little script in SiteLayout's <head>:
+     .aod-loading = first page of the visit → show the loader
+     .aod-pt-in   = we arrive from another page → start covered by the curtain
+     .aod-pt-out  = we're leaving → the curtain is closing
+   ========================================================================== */
+
+/* ---------- Loader ---------- */
+.ld { display: none; }
+.aod-loading { overflow: hidden; }   /* no native scroll either while loading */
+.aod-loading .ld {
+  position: fixed;
+  inset: 0;
+  z-index: 400;                       /* above everything, even the header */
+  display: grid;
+  place-items: center;
+}
+.ld-bg { position: absolute; inset: 0; background: var(--hv-void); clip-path: inset(0 0 0 0); }
+.ld-logo {
+  position: relative;
+  width: min(240px, 52vw);
+  aspect-ratio: 5600 / 4320;          /* same proportions as the logo's viewBox */
+  transform-origin: 0 0;              /* we scale from the top-left corner (like the real logo) */
+}
+/* the monogram starts as an empty gold outline; the script draws then fills it */
+.ld .hh-lg-mono {
+  fill: var(--hv-gold);
+  fill-opacity: 0;
+  stroke: var(--hv-gold);
+  stroke-width: 30;                  /* in logo units (the viewBox is 5600 wide) ≈ 1.3px on screen */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.ld .hh-lg-txt { opacity: 0; }
+
+.ld-meter {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(40px, 9vh, 80px);
+  width: min(220px, 50vw);
+  transform: translateX(-50%);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.ld-count { font: 400 11px/1 var(--hv-sans); letter-spacing: .26em; color: var(--hv-gold); }
+.ld-count::after { content: " %"; }
+.ld-line { display: block; width: 100%; height: 1px; background: rgba(193, 168, 112, .18); }
+.ld-line i { display: block; height: 100%; background: var(--hv-gold); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* while the loader is on, the real logo hides (the loader's logo will land on it) */
+.aod-loading .hh-logo { opacity: 0; }
+
+/* ---------- Page transition: the oxblood curtain ---------- */
+.pt {
+  position: fixed;
+  inset: 0;
+  z-index: 350;
+  display: grid;
+  place-items: center;
+  background: var(--hv-oxblood);
+  transform: translateX(100%);         /* waits outside, on the right */
+  pointer-events: none;
+}
+.pt-logo { width: 84px; height: auto; aspect-ratio: 4871 / 3077; fill: var(--hv-gold); }
+/* arriving from another page: the curtain is already closed when the page paints */
+.aod-pt-in .pt { transform: translateX(0); }
+.aod-pt-out .pt { pointer-events: auto; }   /* no double clicks while leaving */
+
+@media (prefers-reduced-motion: reduce) {
+  .aod-loading .ld { display: none; }
+  .aod-loading .hh-logo { opacity: 1; }
+}

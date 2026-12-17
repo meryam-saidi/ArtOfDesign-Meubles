@@ -1,0 +1,100 @@
+---
+/**
+ * SiteLoader.astro — the loading screen, shown ONCE per visit (first page only).
+ *   1. black screen, our monogram draws itself in gold (outline), then fills;
+ *      a small counter goes 0 → 100 %,
+ *   2. when the page is ready, the black lifts like a curtain and the logo
+ *      flies to the exact place of the real logo (big in the hero, or small
+ *      in the header on the other pages) — then the real logo takes over.
+ * "Once per visit" = sessionStorage (see the little script in SiteLayout's <head>,
+ * which adds the class .aod-loading to <html> before anything is painted).
+ */
+import Logo from './Logo.astro';
+import '../../styles/layout/transitions.css';
+---
+
+<div class="ld" aria-hidden="true">
+  <div class="ld-bg"></div>
+  <div class="ld-logo"><Logo /></div>
+  <div class="ld-meter">
+    <span class="ld-count">0</span>
+    <span class="ld-line"><i></i></span>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const html = document.documentElement;
+  if (html.classList.contains('aod-loading')) {
+    const ld = document.querySelector<HTMLElement>('.ld')!;
+    const box = ld.querySelector<HTMLElement>('.ld-logo')!;
+    const mono = [...box.querySelectorAll<SVGPathElement>('.hh-lg-mono')];
+    const txt = [...box.querySelectorAll<SVGPathElement>('.hh-lg-txt')];
+    const count = ld.querySelector<HTMLElement>('.ld-count')!;
+    const bar = ld.querySelector<HTMLElement>('.ld-line i')!;
+    const realLogo = document.getElementById('hhLogo');
+    const lenis = () => (window as any).__lenis;
+
+    sessionStorage.setItem('aod-seen', '1');   // next pages of this visit: no loader
+    // no scrolling while loading (Lenis is created by SiteLayout's script, maybe just after this one)
+    requestAnimationFrame(() => lenis()?.stop());
+
+    /* 1. The monogram draws itself.
+       pathLength="1" = we decide the outline is "1" long, so stroke-dashoffset
+       1 → 0 draws it from nothing to complete, whatever its real size. */
+    mono.forEach((p) => p.setAttribute('pathLength', '1'));
+    const draw = gsap.timeline()
+      .fromTo(mono, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.inOut' })
+      .to(mono, { fillOpacity: 1, duration: 0.6, ease: 'power1.out' }, '-=0.3')
+      .to(txt, { opacity: 1, duration: 0.6 }, '-=0.3');
+
+    /* 2. The counter: it climbs to 90 % on its own, and goes to 100 % only
+       when the page is really loaded (or after 5 s, so nobody waits forever). */
+    const progress = { v: 0 };
+    const render = () => {
+      count.textContent = String(Math.round(progress.v));
+      bar.style.transform = `scaleX(${progress.v / 100})`;
+    };
+    const climb = gsap.to(progress, { v: 90, duration: 2.2, ease: 'power1.out', onUpdate: render });
+
+    const pageReady = new Promise<void>((resolve) => {
+      if (document.readyState === 'complete') resolve();
+      else window.addEventListener('load', () => resolve(), { once: true });
+      setTimeout(resolve, 5000);
+    });
+    const drawn = new Promise<void>((resolve) => draw.eventCallback('onComplete', () => resolve()));
+
+    Promise.all([pageReady, drawn]).then(() => {
+      climb.kill();
+      gsap.to(progress, { v: 100, duration: 0.4, ease: 'power1.out', onUpdate: render, onComplete: leave });
+    });
+
+    /* 3. Leave: the logo flies onto the real one, the black lifts. */
+    function leave() {
+      const from = box.getBoundingClientRect();
+      const to = realLogo?.getBoundingClientRect();
+      const tl = gsap.timeline({
+        onComplete: () => {
+          html.classList.remove('aod-loading');   // the real logo appears (same place, same size)
+          ld.remove();
+          lenis()?.start();
+        },
+      });
+      tl.to('.ld-meter', { opacity: 0, duration: 0.3 })
+        .to('.ld-bg', { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'expo.inOut' }, 0.15);
+      if (to && to.width > 0) {
+        // move + scale from the top-left corner, so it lands exactly on the real logo
+        tl.to(box, {
+          x: to.left - from.left,
+          y: to.top - from.top,
+          scale: to.width / from.width,
+          duration: 1.1,
+          ease: 'expo.inOut',
+        }, 0.15);
+      } else {
+        tl.to(box, { opacity: 0, duration: 0.4 }, 0.15);
+      }
+    }
+  }
+</script>

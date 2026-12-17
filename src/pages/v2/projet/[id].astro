@@ -32,7 +32,7 @@ const nextPhoto = next
   ? (next.images.find((i) => i.estPrincipale && !i.est3D) ?? next.images.find((i) => !i.est3D) ?? next.images[0])?.url
   : undefined;
 
-const devisHref = `/v2?${new URLSearchParams({ modele: projet.nom, categorie: 'Autre' })}#contact`;
+const devisHref = `/v2/contact?${new URLSearchParams({ modele: projet.nom, categorie: 'Autre' })}`;
 const filters = [
   { id: 'all', label: 'Tout', n: images.length },
   { id: '3d', label: 'Rendus 3D', n: renders.length },

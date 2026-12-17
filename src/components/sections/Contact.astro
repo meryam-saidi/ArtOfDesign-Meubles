@@ -211,7 +211,7 @@ const socials = [
   });
 
   /* ---------- Coming from a model's page: the form is already filled ----------
-     The "Demandez un devis gratuit" button of a details page links here with
+     The "Demandez un devis gratuit" buttons (details, projects, guide) open /v2/contact with
      ?modele=…&categorie=… in the address. We tick the matching chip and start
      the message with the model's name (the visitor can still change everything). */
   const params = new URLSearchParams(window.location.search);

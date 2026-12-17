@@ -38,7 +38,7 @@ const rows = projets.map((p, k) => {
 // the featured project: the one with the most photos that has both a render and a real photo
 const featured = [...rows].filter((r) => r.render && r.photo).sort((a, b) => (b.nbReal + b.nb3d) - (a.nbReal + a.nb3d))[0];
 
-const devisHref = `/v2?${new URLSearchParams({ categorie: 'Autre' })}#contact`;
+const devisHref = `/v2/contact?${new URLSearchParams({ categorie: 'Autre' })}`;
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 ---
 
@@ -60,7 +60,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     {rows.length === 0 && (
       <section class="ct-empty">
         <p>Nos réalisations arrivent très bientôt.</p>
-        <a class="hv-link" href="/v2#contact">Contactez-nous</a>
+        <a class="hv-link" href="/v2/contact">Contactez-nous</a>
       </section>
     )}
 

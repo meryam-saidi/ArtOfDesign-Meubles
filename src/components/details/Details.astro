@@ -47,8 +47,8 @@ const short = shortName(nom);
 const price = prices(prix, promo);
 const photos = images.length ? images : ['/images/autres/logo.png'];
 
-// the devis button opens the home's contact form, already filled with this model
-const devisHref = `/v2?${new URLSearchParams({ modele: nom, categorie: devisCategorie })}#contact`;
+// the devis button opens the contact page, already filled with this model
+const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: devisCategorie })}`;
 
 ---
 

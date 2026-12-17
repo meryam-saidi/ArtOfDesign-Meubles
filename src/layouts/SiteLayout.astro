@@ -7,6 +7,8 @@
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 import CustomCursor from '../components/CustomCursor.astro';
+import SiteLoader from '../components/layout/SiteLoader.astro';
+import PageTransition from '../components/layout/PageTransition.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import '../styles/global.css';
 import '../styles/theme.css';
@@ -28,6 +30,20 @@ const { title } = Astro.props;
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500&family=Philosopher:ital,wght@0,400;0,700;1,400&family=Syne:wght@800&display=swap" rel="stylesheet" />
     <title>{title}</title>
+    <!-- Runs BEFORE the page is painted, so there's no flash:
+         - arriving from another page of the site → start covered by the curtain,
+         - else, first page of the visit → show the loader.
+         (sessionStorage = remembered until the browser tab is closed) -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        try {
+          var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (sessionStorage.getItem('aod-pt')) h.classList.add('aod-pt-in');
+          else if (!sessionStorage.getItem('aod-seen') && !calm) h.classList.add('aod-loading');
+        } catch (e) { /* storage blocked: no loader, no curtain */ }
+      })();
+    </script>
   </head>
   <body class="home-v2">
     <!-- global.css hides the system cursor on desktop, so we always need the custom one -->
@@ -41,6 +57,10 @@ const { title } = Astro.props;
       <!-- inside #hhPage so it moves with the page when the menu opens -->
       <Footer />
     </main>
+
+    <!-- loader (first page of the visit) + curtain between pages -->
+    <SiteLoader />
+    <PageTransition />
 
     <SpeedInsights />
 
@@ -73,14 +93,18 @@ const { title } = Astro.props;
         (window as any).__lenis = lenis;
       }
 
-      // Smooth jump for in-page links (#univers, #contact…)
-      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+      // Smooth jump for in-page links: "#contact", and also "/v2#contact" when
+      // we're already on /v2 (same page → no reload, no curtain, just a glide)
+      document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
         a.addEventListener('click', (e) => {
-          const target = document.querySelector(a.getAttribute('href')!);
+          const url = new URL(a.href, location.href);
+          if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+          const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
           if (!target) return;
           e.preventDefault();
           const lenis = (window as any).__lenis;
-          if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+          // force: true = scroll even if Lenis is paused (e.g. the menu is still closing)
+          if (lenis) lenis.scrollTo(target, { duration: 1.6, force: true });
           else target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
         });
       });

@@ -7,8 +7,8 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import ShapeGuide from '../../components/guide/ShapeGuide.astro';
 import '../../styles/catalogue/catalogue.css';   // we reuse the head, the band and the CTA styles
 
-// "Demander une étude gratuite" → the home's contact form, with "Cuisine sur mesure" ticked
-const devisHref = `/v2?${new URLSearchParams({ categorie: 'Cuisine sur mesure' })}#contact`;
+// "Demander une étude gratuite" → the contact page, with "Cuisine sur mesure" ticked
+const devisHref = `/v2/contact?${new URLSearchParams({ categorie: 'Cuisine sur mesure' })}`;
 ---
 
 <SiteLayout title="Bien choisir la forme de sa cuisine | Art Of Design">

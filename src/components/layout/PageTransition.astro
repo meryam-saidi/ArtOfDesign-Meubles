@@ -1,0 +1,89 @@
+---
+/**
+ * PageTransition.astro — the oxblood curtain between two pages.
+ *   Leaving: a click on a link of our site → the curtain comes from the right and
+ *            covers the screen (small logo in the middle) → then we really go
+ *            to the new page.
+ *   Arriving: the new page starts covered (class .aod-pt-in, added by the little
+ *            script in SiteLayout's <head>), and the curtain leaves to the left.
+ * Normal page loads, no "single-page app": every page keeps its own scripts.
+ */
+import '../../styles/layout/transitions.css';
+---
+
+<div class="pt" aria-hidden="true">
+  <!-- the monogram, REUSED from the header's logo with <use> (no second copy of the
+       big drawing); the viewBox frames just the "AD" part of the logo -->
+  <svg class="pt-logo" viewBox="1013 1547 4871 3077" aria-hidden="true">
+    <use href="#aodMono1" />
+    <use href="#aodMono2" />
+  </svg>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const html = document.documentElement;
+  const panel = document.querySelector<HTMLElement>('.pt')!;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'aod-pt';
+
+  /* ---------- Arriving: the curtain leaves to the left ---------- */
+  const reveal = () => {
+    sessionStorage.removeItem(KEY);
+    if (!html.classList.contains('aod-pt-in')) return;
+    gsap.fromTo(panel, { xPercent: 0 }, {
+      xPercent: -100,
+      duration: reduce ? 0 : 0.9,
+      ease: 'expo.inOut',
+      delay: 0.1,
+      onComplete: () => {
+        html.classList.remove('aod-pt-in');
+        gsap.set(panel, { clearProps: 'transform' });
+      },
+    });
+  };
+  // we wait for the fonts, so the page doesn't "jump" just after the reveal
+  (document.fonts ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 800))]) : Promise.resolve())
+    .then(reveal);
+
+  /* ---------- Leaving: which clicks get the curtain? ----------
+     Only normal links to another page of our site. Not: new tab, ctrl/cmd-click,
+     downloads, tel:/mailto:, other websites, or a #anchor on the same page. */
+  const shouldAnimate = (a: HTMLAnchorElement, e: MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0) return false;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+    if (a.target && a.target !== '_self') return false;
+    if (a.hasAttribute('download')) return false;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return false;
+    if (url.pathname === location.pathname && url.search === location.search) return false; // same page (#anchor)
+    return true;
+  };
+
+  let leaving = false;
+  document.addEventListener('click', (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]');
+    if (!a || leaving || !shouldAnimate(a, e)) return;
+    e.preventDefault();
+    leaving = true;
+    sessionStorage.setItem(KEY, '1');           // the next page will start covered
+    html.classList.add('aod-pt-out');
+    gsap.fromTo(panel, { xPercent: 100 }, {
+      xPercent: 0,
+      duration: reduce ? 0 : 0.7,
+      ease: 'expo.inOut',
+      onComplete: () => { window.location.href = a.href; },
+    });
+  });
+
+  /* Back/forward button: the browser may show the old page from its memory
+     (with the curtain still closed). We open it again. */
+  window.addEventListener('pageshow', (e) => {
+    if (!e.persisted) return;
+    leaving = false;
+    sessionStorage.removeItem(KEY);
+    html.classList.remove('aod-pt-out', 'aod-pt-in');
+    gsap.set(panel, { clearProps: 'transform' });
+  });
+</script>

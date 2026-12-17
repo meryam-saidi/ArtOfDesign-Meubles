@@ -47,9 +47,18 @@
   position: fixed;
   z-index: 60;
   display: block;
+  /* a small size by default: before the script runs, the svg would otherwise
+     take the whole width of the screen (that was the big logo flashing on reload) */
+  top: 0;
+  left: 0;
+  width: 76px;
+  height: 59px;
   transform-origin: 0 0;             /* we scale from its top-left corner */
   will-change: transform;
+  /* hidden until the script has put it in its real place (.is-ready) */
+  visibility: hidden;
 }
+.hh-logo.is-ready { visibility: visible; }
 .hh-logo-svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .hh-lg-mono { fill: var(--hv-gold); }
 .hh-lg-txt { fill: #cfc8bc; }
