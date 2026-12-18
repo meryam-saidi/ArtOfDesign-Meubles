@@ -1,0 +1,37 @@
+/* ==========================================================================
+   realisations-dark.css — the coastline réalisations on the DARK landing
+   (<Realisations dark />, class .hr--dark). Same drawing and behaviour as
+   realisations.css (untouched), only the colours change: no ivory background,
+   the section sits on the landing's own background.
+   ========================================================================== */
+.hr--dark {
+  background: transparent;
+  color: var(--hv-ivory);
+}
+/* same space above as the other landing sections */
+.home-v2 .hr--dark { padding-top: var(--hl-gap); }
+
+/* the shared head, back to its dark-page colours */
+.hr--dark .hv-title { color: var(--hv-ivory); }
+.hr--dark .hv-head-text p { color: var(--hv-grey); }
+.hr--dark .hv-link { color: var(--hv-ivory); }
+.hr--dark .hv-link:hover { color: var(--hv-gold-hi); }
+
+/* the coast: drawn in gold (its fading ends stay: we recolour the gradient's stops) */
+.hr--dark #hrFade stop { stop-color: #c1a870; }
+.hr--dark .hr-echo { stroke: rgba(193, 168, 112, .28); }
+
+/* the villas: a light dot with a gold halo, city names in ivory */
+.hr--dark .hr-core { fill: var(--hv-gold-hi); }
+.hr--dark .hr-halo { stroke: var(--hv-gold); }
+.hr--dark .hr-city { fill: var(--hv-ivory); }
+
+/* the photo card: same colour treatment as the other photos of the site, no line under it */
+.hr--dark .hr-preview {
+  border-bottom: 0;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+}
+.hr--dark .hr-preview img { filter: brightness(.86) saturate(.85) sepia(.08); }
+
+/* the list */
+.hr--dark .hr-desc { color: var(--hv-grey); }

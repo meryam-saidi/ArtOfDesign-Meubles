@@ -8,9 +8,17 @@
  *   at = [latitude, longitude] of the city (approximate is fine).
  */
 import '../../styles/sections/realisations.css';
+import '../../styles/sections/realisations-dark.css';
+
+interface Props {
+  // true = dark version for the landing: no ivory background, gold coast (see realisations-dark.css)
+  dark?: boolean;
+}
+const { dark = false } = Astro.props;
 
 const villas = [
-  { name: 'Villa Marsa',    kind: 'Cuisine',  desc: 'Cuisine sur mesure, bois et marbre',  at: [36.88, 10.33], image: '/images/Projets/Villa Wassila/01 cuisine Reel1.jpg' },
+  // (placed a bit north of La Marsa on purpose: further from the 2nd villa, so it doesn't pass too fast while scrolling)
+  { name: 'Villa Marsa',    kind: 'Cuisine',  desc: 'Cuisine sur mesure, bois et marbre',  at: [37.07, 10.19], image: '/images/Projets/Villa Wassila/01 cuisine Reel1.jpg' },
   { name: 'Villa Slimen',   kind: 'Cuisine',  desc: 'Cuisine ouverte sur le séjour',        at: [36.70, 10.49], image: '/images/Projets/Maison Ranim/01 cuisine Reel1.jpg' },
   { name: 'Villa Hammamet', kind: 'Cuisine',  desc: 'Cuisine lumineuse, finitions claires', at: [36.40, 10.61], image: '/images/Projets/Cuisine Hammamet/01 Cuisine Reel1.jpg' },
   { name: 'Villa Sousse',   kind: 'Îlot',     desc: 'Îlot central, pièce maîtresse',        at: [35.83, 10.64], image: '/images/Projets/Ilot Centrale/01 Ilot Reel1.jpeg' },
@@ -19,7 +27,7 @@ const villas = [
 const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.image) })));
 ---
 
-<section id="realisations" class="hr" aria-label="Nos réalisations">
+<section id="realisations" class:list={['hr', { 'hr--dark': dark }]} aria-label="Nos réalisations">
   <header class="hv-head hr-head">
     <h2 class="hv-title">Là où nos idées prennent vie</h2>
     <div class="hv-head-text">
@@ -65,15 +73,16 @@ const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.
   /* ---------- 1. The coastline ---------- */
   // Approximate coast points (latitude, longitude), from Gammarth down past Sousse.
   // It's stylised on purpose, and it fades at both ends so it never "stops" visibly.
+  // (the first 3 points go a bit further north: the line starts higher)
   const COAST: [number, number][] = [
-    [37.02, 10.22], [36.94, 10.28], [36.88, 10.33], [36.84, 10.31], [36.77, 10.28], [36.73, 10.35], [36.71, 10.42],
+    [37.24, 10.08], [37.16, 10.14], [37.07, 10.19], [37.02, 10.22], [36.94, 10.28], [36.88, 10.33], [36.84, 10.31], [36.77, 10.28], [36.73, 10.35], [36.71, 10.42],
     [36.72, 10.50], [36.82, 10.58], [36.95, 10.80], [37.05, 11.02], [37.07, 11.05], [36.97, 11.10],
     [36.85, 11.11], [36.72, 10.98], [36.56, 10.86], [36.45, 10.74], [36.40, 10.61], [36.33, 10.53],
     [36.20, 10.49], [36.05, 10.51], [35.95, 10.56], [35.83, 10.64], [35.74, 10.76], [35.66, 10.86],
   ];
 
   // Projection: we squeeze latitude/longitude into our 400 x 500 drawing box
-  const LON0 = 10.05, LON1 = 11.3, LAT0 = 35.6, LAT1 = 37.1;
+  const LON0 = 10.05, LON1 = 11.3, LAT0 = 35.6, LAT1 = 37.26;
   const px = (lon: number) => 40 + ((lon - LON0) / (LON1 - LON0)) * 320;
   const py = (lat: number) => 20 + ((LAT1 - lat) / (LAT1 - LAT0)) * 460;
 
@@ -94,7 +103,7 @@ const villasJson = JSON.stringify(villas.map((v) => ({ ...v, image: encodeURI(v.
 
   // A vertical gradient on the line: transparent at both ends, oxblood in the middle
   let html = `<defs><linearGradient id="hrFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="500">
-    <stop offset="0" stop-color="#5a1a22" stop-opacity="0"/><stop offset=".12" stop-color="#5a1a22"/>
+    <stop offset="0" stop-color="#5a1a22" stop-opacity="0"/><stop offset=".07" stop-color="#5a1a22"/>
     <stop offset=".86" stop-color="#5a1a22"/><stop offset="1" stop-color="#5a1a22" stop-opacity="0"/></linearGradient></defs>`;
   html += `<path class="hr-echo" d="${d}" transform="translate(12,8)"/><path class="hr-coast" d="${d}" stroke="url(#hrFade)"/>`;
   villas.forEach((v, i) => {

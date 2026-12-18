@@ -16,6 +16,7 @@ import About from '../../components/sections/About.astro';
 import Univers from '../../components/sections/Univers.astro';
 import ProcessReveal from '../../components/sections/ProcessReveal.astro';
 import RealisationsFloat from '../../components/sections/RealisationsFloat.astro';
+import Realisations from '../../components/sections/Realisations.astro';
 import Contact from '../../components/sections/Contact.astro';
 import '../../styles/landing.css';
 ---
@@ -28,7 +29,10 @@ import '../../styles/landing.css';
   <ProcessReveal />
   <!-- one background for these two: black, then the oxblood rises and goes on into the footer -->
   <div class="hl-tail">
-    <RealisationsFloat />
+    <!-- Trial: the coastline réalisations (dark version) instead of the floating photos.
+         To go back: put <RealisationsFloat /> back and remove <Realisations dark /> -->
+    <Realisations dark />
+    <!-- <RealisationsFloat /> -->
     <Contact calm />
   </div>
   <!-- the header and the footer come from SiteLayout -->
