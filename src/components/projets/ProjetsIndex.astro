@@ -7,8 +7,8 @@
  * The other lines fade back so the hovered one stands out.
  * Touch screens (no hover): each line simply shows a small photo on its left.
  *
- * The photos are HAND-PICKED below (COVERS): the best real photo of each project.
- * A project not in the list (a new one from the API) uses its main photo automatically.
+ * The photo of each line = the project's MAIN image, the one chosen in the admin
+ * (EstPrincipale in the API; the page picks it, see v2/projets.astro). No real photo → its 3D render.
  */
 import '../../styles/projets/projets-index.css';
 
@@ -24,27 +24,8 @@ interface Row {
 interface Props { rows: Row[] }
 const { rows } = Astro.props;
 
-// project name → its best real photo (+ which part stays in the frame)
-const COVERS: Record<string, { image: string; focus?: string }> = {
-  'Appartement Kram': { image: '/images/Projets/Appartement Kram/02 cuisine Reel4.jpeg' },
-  'Cuisine Boumhel': { image: '/images/Projets/Cuisine Boumhel/01 cuisine Reel2.jpg' },
-  'Cuisine Manel': { image: '/images/Projets/Cuisine Manel Ksar/01 cuisine Reel3.jpg' },
-  'Appartement Manouba': { image: '/images/Projets/Cuisine Mme Amira Manouba/01 cuisine Reel1.png' },
-  'Cuisine Khoubaib': { image: '/images/Projets/Cuisine Koubayb/01 Cuisine Reel1.jpg' },
-  'Cuisine Mourouj 6': { image: '/images/Projets/Cuisine mourouj 6/01 cuisine Reel4.png' },
-  'Cuisine Ilot Centrale': { image: '/images/Projets/Ilot Centrale/01 Ilot Reel3.jpg' },
-  'Maison Ranim': { image: '/images/Projets/Maison Ranim/01 cuisine Reel3.jpg' },
-  'Villa Wassila': { image: '/images/Projets/Villa Wassila/01 cuisine Reel3.png' },
-  'Agencement': { image: '/images/Projets/Agencement/02 Meuble Reel1.jpg' },
-  'Cuisine Hammamet': { image: '/images/Projets/Cuisine Hammamet/01 Cuisine Reel5.jpg', focus: '70% 55%' },
-  'Maison Mourouj': { image: '/images/Projets/Cuisine Mourouj 5 Mme Safe/01 cuisine Reel4.jpg' },
-  'Meubles TV': { image: '/images/Projets/Meubles TV/01 Meuble tv Reel.png' },
-};
-
-const items = rows.map((r) => {
-  const c = COVERS[r.nom];
-  return { ...r, cover: c?.image ?? r.photo ?? r.render, focus: c?.focus ?? '50% 50%' };
-});
+// the photo shown for each project: its main real photo (from the API), else its 3D render
+const items = rows.map((r) => ({ ...r, cover: r.photo ?? r.render }));
 
 const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 ---
@@ -57,7 +38,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       <li>
         <a class="px-row" href={`/v2/projet/${it.id}`} data-i={i}>
           <!-- touch screens only: a small photo on the left -->
-          {it.cover && <img class="px-thumb" src={it.cover} alt="" loading="lazy" decoding="async" style={`object-position:${it.focus}`} />}
+          {it.cover && <img class="px-thumb" src={it.cover} alt="" loading="lazy" decoding="async" />}
           <span class="px-num">N° {it.num}</span>
           <span class="px-name">{it.nom}</span>
           <span class="px-count">
@@ -76,7 +57,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     {items.map((it, i) => (
       <div class="px-slide" data-i={i}>
         {it.render && <img class="px-render" src={it.render} alt="" loading="lazy" decoding="async" />}
-        {it.cover && <img class="px-photo" src={it.cover} alt="" loading="lazy" decoding="async" style={`object-position:${it.focus}`} />}
+        {it.cover && <img class="px-photo" src={it.cover} alt="" loading="lazy" decoding="async" />}
         <span class="px-tag px-tag--real">Réalisation</span>
         {it.render && <span class="px-tag px-tag--3d">Rendu 3D</span>}
       </div>
