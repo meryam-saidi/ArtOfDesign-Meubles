@@ -42,6 +42,19 @@ const { heading, text, poster } = Astro.props;
   </div>
 </section>
 
+<!-- Runs right away, while the page is being read (before anything is drawn):
+     we decide 3D or poster NOW, so the poster never flashes on reload.
+     (The big three.js script below only arrives a moment later.) -->
+<script is:inline>
+  (function () {
+    var s = document.currentScript.previousElementSibling;      // the <section class="ih"> just above
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (gl && !reduce) s.classList.add('is-3d');
+  })();
+</script>
+
 <script>
   import * as THREE from 'three';
   import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
@@ -52,17 +65,8 @@ const { heading, text, poster } = Astro.props;
 
   const section = document.querySelector<HTMLElement>('.ih')!;
   const canvas = section.querySelector<HTMLCanvasElement>('.ih-canvas')!;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Can this browser draw 3D? If not → the poster stays, and we stop here.
-  const hasWebGL = (() => {
-    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
-  })();
-
-  if (hasWebGL && !reduce) {
-    section.classList.add('is-3d');   // CSS: hides the poster, shows the canvas
-    build();
-  }
+  // the small inline script above already decided: is-3d = this browser can draw 3D
+  if (section.classList.contains('is-3d')) build();
 
   function build() {
     /* ======================================================================
@@ -116,7 +120,10 @@ const { heading, text, poster } = Astro.props;
     /* ======================================================================
        3. Materials (images in /public/images/island/)
        ====================================================================== */
-    const loader = new THREE.TextureLoader();
+    // the canvas fades in only once the marble images are loaded (no white island first)
+    const manager = new THREE.LoadingManager(() => section.classList.add('is-ready'));
+    setTimeout(() => section.classList.add('is-ready'), 4000);   // safety: never stay invisible
+    const loader = new THREE.TextureLoader(manager);
     const tex = (url: string, repeatX = 1, repeatY = 1, color = true) => {
       const t = loader.load(url);
       if (color) t.colorSpace = THREE.SRGBColorSpace;

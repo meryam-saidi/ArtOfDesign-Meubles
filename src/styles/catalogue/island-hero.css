@@ -22,7 +22,8 @@
 }
 .ih-canvas { display: none; }
 .ih-poster { object-fit: cover; filter: brightness(.6); }
-.ih.is-3d .ih-canvas { display: block; }
+.ih.is-3d .ih-canvas { display: block; opacity: 0; transition: opacity .8s ease; }
+.ih.is-ready .ih-canvas { opacity: 1; }   /* the 3D fades in once it's drawn */
 .ih.is-3d .ih-poster { display: none; }
 
 /* a very soft light pool behind the island, so the void isn't flat black */
