@@ -1,0 +1,34 @@
+/* ==========================================================================
+   contact-calm-map.css — the landing's calm map, WITHOUT changing the form.
+   Used by the /v2/contact page (<Contact calmMap />): the oxblood form panel
+   stays as it is, only the map changes: no dark box, no frame, no small streets,
+   just the gold avenues + the shore, melting into the black at its edges.
+   (Same drawing rules as contact-calm.css, which is untouched.)
+   ========================================================================== */
+
+/* the map: no box, it fades into the page at its edges (radial mask centred on the pin's side) */
+.hc--calm-map .hc-map {
+  top: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-mask-image: radial-gradient(ellipse 58% 64% at 62% 52%, #000 34%, transparent 80%);
+          mask-image: radial-gradient(ellipse 58% 64% at 62% 52%, #000 34%, transparent 80%);
+}
+
+/* calmer drawing: no dark background, no small streets, no railway, no parks, no compass */
+.hc--calm-map .hc-map-svg > rect { fill: transparent; }
+.hc--calm-map .hc-minor,
+.hc--calm-map .hc-rail,
+.hc--calm-map .hc-parks,
+.hc--calm-map .hc-compass { display: none; }
+.hc--calm-map .hc-water path { fill: rgba(11, 11, 12, .12); stroke: rgba(226, 204, 152, .22); }
+.hc--calm-map .hc-avenues path { stroke: rgba(226, 204, 152, .38); stroke-width: 1.4; }
+
+/* phones: the map stays a block above the form, its fade is softer */
+@media (max-width: 899px) {
+  .hc--calm-map .hc-map {
+    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 85%);
+            mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 40%, transparent 85%);
+  }
+}

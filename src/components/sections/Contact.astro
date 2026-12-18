@@ -13,14 +13,18 @@
  */
 import '../../styles/sections/contact.css';
 import '../../styles/sections/contact-calm.css';
+import '../../styles/sections/contact-calm-map.css';
 import ShowroomMap from './ShowroomMap.astro';
 
 interface Props {
   // true = the landing's calm version: no panel, form on the background, calmer map
   // (see contact-calm.css). The /v2/contact page doesn't pass it and keeps its look.
   calm?: boolean;
+  // true = keep the oxblood form panel, but use the landing's calm map (see contact-calm-map.css).
+  // Used by the /v2/contact page.
+  calmMap?: boolean;
 }
-const { calm = false } = Astro.props;
+const { calm = false, calmMap = false } = Astro.props;
 
 const FORM_ACTION = 'https://formspree.io/f/xykqlqjo';
 // Opens our showroom (the "Art of Design" place) in Google Maps — on a phone, in the Maps app
@@ -41,10 +45,10 @@ const socials = [
 ];
 ---
 
-<section id="contact" class:list={['hc', { 'hc--calm': calm }]} aria-label="Contact">
+<section id="contact" class:list={['hc', { 'hc--calm': calm, 'hc--calm-map': calmMap }]} aria-label="Contact">
   <!-- Same opening as the other sections: title on the left, paragraph on the right -->
   <header class="hv-head hc-head">
-    <h2 class="hv-title">Et si nous imaginions la suite ensemble ?</h2>
+    <h2 class="hv-title">Parlons de votre projet</h2>
     <div class="hv-head-text">
       <p>
         Il y a toujours une première idée derrière un bel intérieur. La vôtre mérite de prendre forme.
