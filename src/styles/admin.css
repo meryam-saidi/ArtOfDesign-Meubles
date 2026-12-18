@@ -430,3 +430,26 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- API down: red banner on top of every admin page (AdminLayout.astro) ---------- */
+.admin-api-down {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--admin-danger);
+  background: rgba(248, 113, 113, 0.08);
+  color: var(--admin-text);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.admin-api-down strong { color: var(--admin-danger); }
+
+/* ---------- "Example data" notice (pages not connected to the API yet) ---------- */
+.admin-demo-notice {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--admin-gold);
+  background: var(--admin-gold-soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.admin-demo-notice strong { color: var(--admin-gold); }

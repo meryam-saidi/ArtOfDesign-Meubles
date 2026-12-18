@@ -1,6 +1,7 @@
 ---
 // src/layouts/AdminLayout.astro
 import '../styles/admin.css';
+import { isApiUp } from '../services/apiStatus';
 
 interface Props {
   title?: string;
@@ -13,6 +14,10 @@ const {
   pageTitle = 'Tableau de bord',
   activeNav = 'dashboard',
 } = Astro.props;
+
+// we check the API once, when the page is built: if it doesn't answer,
+// every admin page shows the red banner below (instead of silently empty lists)
+const apiUp = await isApiUp();
 
 const navItems = [
   { id: 'dashboard', label: 'Vue d’ensemble', href: '/admin' },
@@ -78,6 +83,13 @@ const navItems = [
         </header>
 
         <main class="admin-content">
+          {!apiUp && (
+            <div class="admin-api-down" role="alert">
+              <strong>API indisponible</strong> — les données ne peuvent pas être chargées.
+              Les listes ci-dessous peuvent apparaître vides : rien n'a été supprimé.
+              Vérifiez que l'API .NET est lancée, puis rechargez la page.
+            </div>
+          )}
           <slot />
         </main>
       </div>
