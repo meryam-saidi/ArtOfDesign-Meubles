@@ -6,16 +6,12 @@
  * The story of the titles:
  *   L'art d'habiter. → Un art que nous pratiquons, espace par espace → Chaque espace a son propre langage
  *   → Et chaque langage commence par une idée → Là où nos idées prennent vie → Et si nous imaginions la suite ensemble ?
- *
- * The previous versions of Process and Réalisations are still in the project
- * (Process.astro, ProcessCalm.astro, Realisations.astro): swap the imports below to bring them back.
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Hero from '../../components/sections/Hero.astro';
 import About from '../../components/sections/About.astro';
 import Univers from '../../components/sections/Univers.astro';
 import ProcessReveal from '../../components/sections/ProcessReveal.astro';
-import RealisationsFloat from '../../components/sections/RealisationsFloat.astro';
 import Realisations from '../../components/sections/Realisations.astro';
 import Contact from '../../components/sections/Contact.astro';
 import '../../styles/landing.css';
@@ -29,10 +25,8 @@ import '../../styles/landing.css';
   <ProcessReveal />
   <!-- one background for these two: black, then the oxblood rises and goes on into the footer -->
   <div class="hl-tail">
-    <!-- Trial: the coastline réalisations (dark version) instead of the floating photos.
-         To go back: put <RealisationsFloat /> back and remove <Realisations dark /> -->
+    <!-- the réalisations on the Tunisian coast (dark version) -->
     <Realisations dark />
-    <!-- <RealisationsFloat /> -->
     <Contact calm />
   </div>
   <!-- the header and the footer come from SiteLayout -->

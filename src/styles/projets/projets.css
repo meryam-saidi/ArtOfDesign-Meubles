@@ -72,76 +72,6 @@
 .pj-featured-name:hover { color: var(--hv-gold-hi); }
 .pj-hint { margin-left: auto; font-size: 12px; color: var(--hv-grey); }
 
-/* ---------- All projects: big alternating rows ---------- */
-.pj-list { padding: clamp(100px, 15vh, 160px) clamp(20px, 5vw, 80px) clamp(90px, 13vh, 140px); }
-.pj-list-title {
-  margin: 0 0 clamp(40px, 7vh, 70px);
-  font: 400 10px/1 var(--hv-sans);
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: var(--hv-grey);
-}
-.pj-list-title sup { color: var(--hv-gold); }
-
-.pj-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(30px, 5vw, 90px);
-  margin-bottom: clamp(70px, 11vh, 120px);
-  color: var(--hv-ivory);
-  text-decoration: none;
-}
-/* every other row: photo on the right */
-.pj-row.is-flip .pj-media { order: 2; }
-
-.pj-media { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #141413; }
-.pj-photo,
-.pj-render {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: opacity .9s var(--hv-ease), transform 1.4s var(--hv-ease);
-}
-.pj-photo { z-index: 1; }
-.pj-flag {
-  position: absolute;
-  left: 16px;
-  bottom: 16px;
-  z-index: 2;
-  padding: 7px 10px;
-  background: rgba(11, 11, 12, .6);
-  font: 400 9px/1 var(--hv-sans);
-  letter-spacing: .26em;
-  text-transform: uppercase;
-  color: var(--hv-gold);
-  opacity: 0;
-  transition: opacity .6s var(--hv-ease);
-}
-@media (hover: hover) {
-  /* hover: the real photo fades away and shows the 3D render that came first */
-  .pj-row:hover .pj-photo { opacity: 0; }
-  .pj-row:hover .pj-render { transform: scale(1.03); }
-  .pj-row:hover .pj-flag { opacity: 1; }
-}
-
-.pj-info { display: grid; gap: 12px; justify-items: start; }
-.pj-num { font: 400 10px/1 var(--hv-sans); letter-spacing: .24em; color: var(--hv-gold); }
-.pj-name { font: 300 clamp(28px, 3vw, 44px)/1.1 var(--hv-serif); }
-.pj-count { font-size: 13px; color: var(--hv-grey); }
-.pj-more {
-  margin-top: 14px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--hv-gold);
-  font: 400 10px/1 var(--hv-sans);
-  letter-spacing: .26em;
-  text-transform: uppercase;
-  transition: color .3s;
-}
-.pj-row:hover .pj-more { color: var(--hv-gold-hi); }
-
 /* ---------- Project page: photo wall ---------- */
 .pj-wall-wrap { padding-top: clamp(70px, 11vh, 110px); }
 .pj-wall { columns: 3 280px; column-gap: clamp(14px, 1.6vw, 24px); }
@@ -229,8 +159,6 @@
 @media (max-width: 899px) {
   .pc { aspect-ratio: 4 / 3; }
   .pj-hint { margin-left: 0; width: 100%; }
-  .pj-row { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .pj-row.is-flip .pj-media { order: 0; }
 }
 @media (max-width: 599px) {
   .pj-lb-arrow { top: auto; bottom: 14px; transform: none; }

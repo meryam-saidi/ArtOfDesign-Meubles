@@ -1,10 +1,9 @@
 ---
 /**
  * /v2/projets — redesigned "Réalisations" page. Theme: "Du 3D au réel".
- *   1. head (title left, text right)
+ *   1. hero: the island, the dressing and the kit in 3D (ProjetsHero)
  *   2. the project with the most photos, in a 3D ↔ réel slider
- *   3. all the projects, one big row each (photo on one side, info on the other,
- *      alternating). On hover the real photo turns into its 3D render.
+ *   3. all the projects as an index list; hovering shows the photo ↔ 3D render (ProjetsIndex)
  *   4. call to action
  * Data: API first (getProjets), else src/data/projets.json (see catalogFallback.ts).
  * The old page (src/pages/projets.astro) is untouched.
@@ -12,7 +11,6 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Compare from '../../components/projets/Compare.astro';
 import ProjetsHero from '../../components/projets/ProjetsHero.astro';
-import ProjetsFloat from '../../components/projets/ProjetsFloat.astro';
 import ProjetsIndex from '../../components/projets/ProjetsIndex.astro';
 import { getProjetsWithFallback } from '../../services/catalogFallback';
 import type { Projet } from '../../types/projet';
@@ -42,7 +40,6 @@ const rows = projets.map((p, k) => {
 const featured = [...rows].filter((r) => r.render && r.photo).sort((a, b) => (b.nbReal + b.nb3d) - (a.nbReal + a.nb3d))[0];
 
 const devisHref = `/v2/contact?${new URLSearchParams({ categorie: 'Autre' })}`;
-const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
 ---
 
 <SiteLayout title="Nos réalisations | Art Of Design">
@@ -53,20 +50,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
     text="Chaque projet est une histoire. Découvrez comment nous transformons une idée en espace de vie exceptionnel, de la première esquisse à la pose finale."
   />
   <div class="ct">
-    <!-- (old head, replaced by the hero above — kept here, commented out)
-    <section class="ct-top">
-      <nav class="ct-crumb" aria-label="Fil d'Ariane">
-        <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>Réalisations</span>
-      </nav>
-      <header class="hv-head ct-head">
-        <h1 class="hv-title">Du 3D au réel</h1>
-        <div class="hv-head-text">
-          <p>Chaque projet est une histoire. Découvrez comment nous transformons une idée en espace de vie exceptionnel, de la première esquisse à la pose finale.</p>
-        </div>
-      </header>
-    </section>
-    -->
-
     {rows.length === 0 && (
       <section class="ct-empty">
         <p>Nos réalisations arrivent très bientôt.</p>
@@ -74,7 +57,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       </section>
     )}
 
-    <!-- 2. Featured project, 3D ↔ réel 
+    <!-- 2. Featured project, 3D ↔ réel -->
     {featured && (
       <section class="pj-featured">
         <div class="pj-featured-head">
@@ -85,37 +68,9 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         <Compare render={featured.render!} real={featured.photo!} alt={featured.nom} />
       </section>
     )}
-    -->
 
-    <!-- 3. All projects: the index list with a floating preview
-         (the floating version and the old list are kept below, switched off) -->
+    <!-- 3. All projects: the index list with a floating preview -->
     {rows.length > 0 && <ProjetsIndex rows={rows} />}
-    {false && rows.length > 0 && <ProjetsFloat rows={rows} />}
-    {false && rows.length > 0 && (
-      <section class="pj-list" aria-label="Tous nos projets">
-        <h2 class="pj-list-title">Tous nos projets <sup>{rows.length}</sup></h2>
-        {rows.map((r, k) => (
-          <a class:list={['pj-row', { 'is-flip': k % 2 === 1 }]} href={`/v2/projet/${r.id}`}>
-            <span class="pj-media">
-              {r.photo && <img class="pj-photo" src={r.photo} alt={r.nom} loading="lazy" decoding="async" />}
-              <!-- the 3D render waits under the photo; on hover the photo fades away -->
-              {r.render && <img class="pj-render" src={r.render} alt="" loading="lazy" decoding="async" />}
-              {r.render && <span class="pj-flag">Rendu 3D</span>}
-            </span>
-            <span class="pj-info">
-              <span class="pj-num">N° {r.num}</span>
-              <span class="pj-name">{r.nom}</span>
-              <span class="pj-count">
-                {r.nb3d > 0 && plural(r.nb3d, 'rendu 3D', 'rendus 3D')}
-                {r.nb3d > 0 && r.nbReal > 0 && ' · '}
-                {r.nbReal > 0 && plural(r.nbReal, 'photo réelle', 'photos réelles')}
-              </span>
-              <span class="pj-more">Voir le projet</span>
-            </span>
-          </a>
-        ))}
-      </section>
-    )}
 
     <!-- 4. Call to action -->
     <section class="ct-band">
@@ -136,14 +91,6 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   gsap.registerPlugin(ScrollTrigger);
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    // (the head is now the hero, which animates itself)
-    if (document.querySelector('.ct-head')) gsap.from('.ct-crumb, .ct-head > *', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
     gsap.from('.pj-featured', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.pj-featured', start: 'top 85%' } });
-    // each row: the photo opens like a curtain (clip-path), the text rises
-    document.querySelectorAll<HTMLElement>('.pj-row').forEach((row) => {
-      const tl = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 80%' } });
-      tl.from(row.querySelector('.pj-media'), { clipPath: 'inset(0 0 100% 0)', duration: 1.2, ease: 'power3.inOut' })
-        .from(row.querySelectorAll('.pj-info > *'), { y: 24, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.08 }, 0.4);
-    });
   }
 </script>

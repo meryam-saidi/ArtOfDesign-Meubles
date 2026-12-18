@@ -27,7 +27,6 @@
 }
 .home-v2 .ha,
 .home-v2 .hu,
-.home-v2 .hrf,
 .home-v2 .hc { padding-top: var(--hl-gap); }
 .home-v2 .hc { padding-bottom: var(--hl-gap); }
 /* the Process is pinned: its stage already has its own top space, we add the rest before it */
@@ -57,8 +56,8 @@ body:has(.hl-tail) .hc-stage { margin-top: 0; }
 .home-v2 .hl-tail { background: var(--hv-void); }
 .home-v2 .hc--calm { background: var(--hv-oxblood); }
 
-/* Trial — the contact slides OVER the Réalisations (which stay stuck, see RealisationsFloat.astro):
-   the contact must be above it, with a soft shadow on its top edge for depth. */
+/* The contact sits above the Réalisations, with a soft shadow on its top edge for depth
+   (it was made for the "curtain" effect of the old floating réalisations). */
 .home-v2 .hc--calm { position: relative; z-index: 2; }
 /* the shadow only ABOVE the contact (a box-shadow also leaked under it, onto the footer = a dark line) */
 .home-v2 .hc--calm::before {
