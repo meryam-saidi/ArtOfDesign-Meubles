@@ -6,6 +6,7 @@
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
+import KitHero from '../../components/catalogue/KitHero.astro';
 // API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
 import { getMeublesWithFallback } from '../../services/catalogFallback';
 import type { MeubleDto } from '../../types/meuble';
@@ -37,7 +38,15 @@ const items: CatalogItem[] = [...meublesData]
 ---
 
 <SiteLayout title="Kits à composer | Art Of Design">
+  <!-- the 3D module in the void: it holds the page title, so the catalogue hides its own (hideHead) -->
+  <KitHero
+    label="Kits"
+    heading="La liberté de composer."
+    text="Des solutions pensées pour s'adapter à votre espace."
+    poster="/images/autres/kit caisson 2.png"
+  />
   <Catalogue
+    hideHead
     crumb="Kits"
     heading="La liberté de composer."
     text="Des solutions pensées pour s'adapter à votre espace."

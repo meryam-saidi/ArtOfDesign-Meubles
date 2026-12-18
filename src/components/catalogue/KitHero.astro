@@ -1,0 +1,247 @@
+---
+/**
+ * KitHero.astro — hero of the Kits page: one kitchen module (a base cabinet) floating in the void.
+ * Same idea as IslandHero (Cuisines): the hero is pinned, and while we scroll
+ *   - the dressing turns from a front view to a three-quarter view and slides to the right,
+ *   - the text arrives on the left.
+ *
+ * The module: a 30 cm base cabinet on 4 black legs, its door wide open so we see inside.
+ * Same finish as the Dressings hero: matte anthracite outside, deep oxblood inside.
+ * Same CSS as the Cuisines hero (island-hero.css), same fallback (poster) without 3D.
+ */
+import '../../styles/catalogue/island-hero.css';
+
+interface Props {
+  label: string;
+  heading: string;
+  text: string;
+  poster: string;
+}
+const { label, heading, text, poster } = Astro.props;
+---
+
+<section class="ih" aria-label={heading}>
+  <div class="ih-stage">
+    <canvas class="ih-canvas" aria-hidden="true"></canvas>
+    <img class="ih-poster" src={poster} alt="" />
+
+    <div class="ih-intro">
+      <p class="hv-label">{label}</p>
+      <h1 class="ih-title">{heading}</h1>
+    </div>
+
+    <div class="ih-copy">
+      <p class="ih-text">{text}</p>
+      <a class="hv-link" href="#modeles">Découvrir nos modèles</a>
+    </div>
+
+    <div class="ih-hint" aria-hidden="true"></div>
+  </div>
+</section>
+
+<!-- Runs right away, while the page is being read (before anything is drawn):
+     we decide 3D or poster NOW, so the poster never flashes on reload.
+     (The big three.js script below only arrives a moment later.) -->
+<script is:inline>
+  (function () {
+    var s = document.currentScript.previousElementSibling;      // the <section class="ih"> just above
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (gl && !reduce) s.classList.add('is-3d');
+  })();
+</script>
+
+<script>
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.ih')!;
+  const canvas = section.querySelector<HTMLCanvasElement>('.ih-canvas')!;
+  // the small inline script above already decided: is-3d = this browser can draw 3D
+  if (section.classList.contains('is-3d')) build();
+
+  function build() {
+    /* ======================================================================
+       1. Renderer, scene, camera (same settings as the Cuisines island)
+       ====================================================================== */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.1;   // less ambient light than the big pieces: it greyed the red
+
+    // the module is small (84 cm high with its legs): the camera comes much closer
+    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
+    camera.position.set(0, 0.78, 4.3);
+    const target = new THREE.Vector3(0, 0.62, 0);   // looking above its middle = it sits lower, under the title
+    camera.lookAt(target);
+
+    /* ======================================================================
+       2. Lights: a soft key from above-front, a warm gold rim from behind,
+          and inside each column a small warm light (the LED glow on the back panel)
+       ====================================================================== */
+    const key = new THREE.SpotLight(0xfff1dc, 95, 0, Math.PI / 7, 0.9, 1.6);   // softer than the big pieces: the light is much closer
+    key.position.set(-1.2, 3.6, 2.6);
+    key.target.position.set(0, 0.4, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.radius = 6;
+    key.shadow.bias = -0.0004;
+    scene.add(key, key.target);
+
+    const rim = new THREE.DirectionalLight(0xe2cc98, 1.4);
+    rim.position.set(3, 3, -3.5);
+    scene.add(rim);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x1a1210, 0.1));
+
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.55 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+
+    /* ======================================================================
+       3. Materials: matte anthracite outside, deep oxblood inside (same as the dressing)
+       ====================================================================== */
+    const shell = new THREE.MeshPhysicalMaterial({ color: 0x1a1a1d, roughness: 0.6, clearcoat: 0.15, clearcoatRoughness: 0.5 });
+    // (no clearcoat here: up close, its white reflections turned the red pink)
+    const red = new THREE.MeshStandardMaterial({ color: 0x4a0e17, roughness: 0.75 });
+    const black = new THREE.MeshStandardMaterial({ color: 0x0d0d0e, metalness: 0.7, roughness: 0.35 });   // handle, legs
+
+    /* ======================================================================
+       4. The module (metres): 0.3 wide, 0.72 high, 0.56 deep, on 0.12 legs
+       ====================================================================== */
+    const unit = new THREE.Group();
+    scene.add(unit);
+
+    const W = 0.3, H = 0.72, D = 0.56, LEG = 0.12, T = 0.018;
+    const Y0 = LEG;                                // the carcass starts on top of the legs
+
+    const box = (w: number, h: number, d: number, mat: THREE.Material, x: number, y: number, z: number, shadow = true) => {
+      const r = Math.min(0.0015, w / 3, h / 3, d / 3);
+      const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), mat);
+      m.position.set(x, y, z);
+      m.castShadow = shadow;
+      m.receiveShadow = true;
+      unit.add(m);
+      return m;
+    };
+
+    // --- carcass: two sides, a bottom, a back, and two rails on top (a base cabinet has no full top:
+    //     the worktop goes there)
+    box(T, H, D, shell, -W / 2 + T / 2, Y0 + H / 2, 0);                       // left side
+    box(T, H, D, shell, W / 2 - T / 2, Y0 + H / 2, 0);                        // right side
+    box(W - 2 * T, T, D, shell, 0, Y0 + T / 2, 0);                            // bottom
+    box(W - 2 * T, 0.018, 0.09, shell, 0, Y0 + H - 0.009, D / 2 - 0.045);     // front rail
+    box(W - 2 * T, 0.018, 0.09, shell, 0, Y0 + H - 0.009, -D / 2 + 0.045);    // back rail
+    box(W - 2 * T, H - T, 0.008, red, 0, Y0 + T + (H - T) / 2, -D / 2 + 0.004);   // back panel (red)
+
+    // --- the inside in red: thin liners on the inner faces, so the edges stay anthracite
+    const L = 0.003, inD = D - 0.012;
+    box(L, H - T - 0.002, inD, red, -W / 2 + T + L / 2, Y0 + T + (H - T) / 2, 0.002, false);
+    box(L, H - T - 0.002, inD, red, W / 2 - T - L / 2, Y0 + T + (H - T) / 2, 0.002, false);
+    box(W - 2 * T, L, inD, red, 0, Y0 + T + L / 2, 0.002, false);
+    // one shelf, at mid height
+    box(W - 2 * T - 0.004, T, D - 0.05, red, 0, Y0 + H * 0.52, -0.02);
+    // a little warm light inside, so the red isn't flat
+    const p = new THREE.PointLight(0xffc48a, 0.06, 0.6, 2);
+    p.position.set(0, Y0 + H * 0.8, -0.1);
+    unit.add(p);
+
+    // --- 4 black legs with a wider foot
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const x = sx * (W / 2 - 0.035), z = sz * (D / 2 - 0.06);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, LEG - 0.02, 24), black);
+      leg.position.set(x, 0.02 + (LEG - 0.02) / 2, z);
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.024, 0.02, 24), black);
+      foot.position.set(x, 0.01, z);
+      leg.castShadow = foot.castShadow = true;
+      unit.add(leg, foot);
+    }
+
+    // --- the door: hinged on the left front edge, opened wide (like the photo).
+    //     A pivot group sits on the hinge; the door lives inside it, so turning the group = opening.
+    const hinge = new THREE.Group();
+    hinge.position.set(-W / 2, Y0, D / 2 + 0.002);
+    unit.add(hinge);
+    const DT = 0.019;
+    const door = new THREE.Mesh(new RoundedBoxGeometry(W - 0.003, H - 0.003, DT, 3, 0.0015), shell);
+    door.position.set((W - 0.003) / 2, H / 2, DT / 2);
+    door.castShadow = door.receiveShadow = true;
+    hinge.add(door);
+    // the black bar handle, across the top of the door (seen on the outer face)
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.22, 16), black);
+    bar.rotation.z = Math.PI / 2;
+    bar.position.set(W / 2, H - 0.05, DT + 0.025);
+    hinge.add(bar);
+    for (const o of [-0.09, 0.09]) {                                     // its two little feet
+      const f = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.025, 12), black);
+      f.rotation.x = Math.PI / 2;
+      f.position.set(W / 2 + o, H - 0.05, DT + 0.0125);
+      hinge.add(f);
+    }
+    hinge.rotation.y = -1.75;                                            // ~100° open
+
+    /* ======================================================================
+       5. Size
+       ====================================================================== */
+    const resize = () => {
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 1 ? 6 : 4.3;
+      camera.updateProjectionMatrix();
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ======================================================================
+       6. The scroll: the dressing only turns and slides
+       ====================================================================== */
+    const state = { turn: 0, slide: 0 };
+    const isWide = () => window.innerWidth >= 900;
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: section,
+        start: 'top top',
+        end: () => '+=' + window.innerHeight * 1.6,
+        pin: '.ih-stage',
+        pinType: 'transform',
+        scrub: 1,
+        invalidateOnRefresh: true,
+      },
+    });
+    tl.to('.ih-intro', { autoAlpha: 0, y: -40, duration: 2, ease: 'power2.in' }, 0)
+      .to(state, { turn: 1, slide: 1, duration: 6, ease: 'power2.inOut' }, 0.5)
+      .fromTo('.ih-copy', { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 2, ease: 'power2.out' }, 6.5)
+      .to('.ih-hint', { autoAlpha: 0, duration: 1 }, 0)
+      .to({}, { duration: 0.01 }, 10);
+
+    /* ======================================================================
+       7. Drawing, only while the hero is on screen
+       ====================================================================== */
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(section);
+    gsap.ticker.add(() => {
+      if (!visible) return;
+      // start: almost facing us (we see straight inside, the door open on the left);
+      // scroll: it turns to the three-quarter view (right side visible) and slides right
+      unit.rotation.y = 0.12 - 0.72 * state.turn;
+      unit.position.x = (isWide() ? 0.26 : 0) * state.slide;
+      renderer.render(scene, camera);
+      section.classList.add('is-ready');   // first drawing done → the canvas fades in (see CSS)
+    });
+  }
+</script>
