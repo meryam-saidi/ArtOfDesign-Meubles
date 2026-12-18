@@ -1,0 +1,86 @@
+/* ==========================================================================
+   projets-hero.css — the Réalisations hero: the 3 pieces floating in the void
+   (ProjetsHero.astro). Independent from the catalogue heroes' CSS.
+   ========================================================================== */
+.ph {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--hv-void);
+}
+
+/* the 3D fills the hero, behind the text; it fades in once it's drawn */
+.ph-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+.ph.is-3d .ph-canvas { display: block; opacity: 0; transition: opacity .8s ease; }
+.ph.is-ready .ph-canvas { opacity: 1; }
+
+/* the text: centered at the top, above the pieces */
+.ph-intro {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: clamp(120px, 17vh, 170px) 24px 0;
+  text-align: center;
+}
+.ph-label {
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--hv-gold);
+}
+.ph-title {
+  margin: 0;
+  font: 300 clamp(22px, 2.2vw, 32px)/1.2 var(--hv-sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--hv-ivory, #efe8da);
+}
+.ph-text {
+  max-width: 46ch;
+  margin: 4px 0 0;
+  font: 300 14px/1.7 var(--hv-sans);
+  color: var(--hv-grey);
+}
+/* without 3D, the text sits in the middle of the black */
+.ph:not(.is-3d) .ph-intro { padding-top: 0; height: 100%; align-content: center; }
+
+/* breadcrumb, bottom left (same look as the catalogue pages) */
+.ph-crumb {
+  position: absolute;
+  left: clamp(20px, 5vw, 80px);
+  bottom: 32px;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  font: 400 10px/1 var(--hv-sans);
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--hv-grey);
+}
+.ph-crumb a { color: inherit; text-decoration: none; transition: color .4s var(--hv-ease); }
+.ph-crumb a:hover { color: var(--hv-gold-hi); }
+
+/* the little line that invites to scroll */
+.ph-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 1;
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(var(--hv-gold), transparent);
+  animation: phBreathe 2.4s ease-in-out infinite;
+}
+@keyframes phBreathe {
+  0%, 100% { opacity: .25; transform: scaleY(.6); transform-origin: top; }
+  50% { opacity: .9; transform: scaleY(1); transform-origin: top; }
+}

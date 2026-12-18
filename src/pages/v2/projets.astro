@@ -11,6 +11,9 @@
  */
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Compare from '../../components/projets/Compare.astro';
+import ProjetsHero from '../../components/projets/ProjetsHero.astro';
+import ProjetsFloat from '../../components/projets/ProjetsFloat.astro';
+import ProjetsIndex from '../../components/projets/ProjetsIndex.astro';
 import { getProjetsWithFallback } from '../../services/catalogFallback';
 import type { Projet } from '../../types/projet';
 import '../../styles/catalogue/catalogue.css';   // head, band and CTA styles
@@ -43,8 +46,14 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 ---
 
 <SiteLayout title="Nos réalisations | Art Of Design">
+  <!-- 1. Hero: the island, the dressing and the kit floating together in 3D -->
+  <ProjetsHero
+    label="Réalisations"
+    heading="Du 3D au réel"
+    text="Chaque projet est une histoire. Découvrez comment nous transformons une idée en espace de vie exceptionnel, de la première esquisse à la pose finale."
+  />
   <div class="ct">
-    <!-- 1. Head -->
+    <!-- (old head, replaced by the hero above — kept here, commented out)
     <section class="ct-top">
       <nav class="ct-crumb" aria-label="Fil d'Ariane">
         <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>Réalisations</span>
@@ -56,6 +65,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         </div>
       </header>
     </section>
+    -->
 
     {rows.length === 0 && (
       <section class="ct-empty">
@@ -64,7 +74,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
       </section>
     )}
 
-    <!-- 2. Featured project, 3D ↔ réel -->
+    <!-- 2. Featured project, 3D ↔ réel 
     {featured && (
       <section class="pj-featured">
         <div class="pj-featured-head">
@@ -75,9 +85,13 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
         <Compare render={featured.render!} real={featured.photo!} alt={featured.nom} />
       </section>
     )}
+    -->
 
-    <!-- 3. All projects -->
-    {rows.length > 0 && (
+    <!-- 3. All projects: the index list with a floating preview
+         (the floating version and the old list are kept below, switched off) -->
+    {rows.length > 0 && <ProjetsIndex rows={rows} />}
+    {false && rows.length > 0 && <ProjetsFloat rows={rows} />}
+    {false && rows.length > 0 && (
       <section class="pj-list" aria-label="Tous nos projets">
         <h2 class="pj-list-title">Tous nos projets <sup>{rows.length}</sup></h2>
         {rows.map((r, k) => (
@@ -122,7 +136,8 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   gsap.registerPlugin(ScrollTrigger);
 
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    gsap.from('.ct-crumb, .ct-head > *', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
+    // (the head is now the hero, which animates itself)
+    if (document.querySelector('.ct-head')) gsap.from('.ct-crumb, .ct-head > *', { y: 30, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
     gsap.from('.pj-featured', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.pj-featured', start: 'top 85%' } });
     // each row: the photo opens like a curtain (clip-path), the text rises
     document.querySelectorAll<HTMLElement>('.pj-row').forEach((row) => {

@@ -1,0 +1,164 @@
+---
+/**
+ * ProjetsHero.astro — hero of the Réalisations page.
+ * The three pieces of the site float together, in small, in the void:
+ * the marble island (left), the dressing (back, middle) and the kit module (right).
+ * They stay still; only the scroll moves them: leaving the hero, they turn,
+ * move apart and fade (scrub = tied to the scroll).
+ * The 3D pieces come from src/scripts/aod-models.ts (copies of the 3 catalogue heroes).
+ * No 3D (old browser / reduced motion) → only the text stays, on the black.
+ * Props: label (small gold word), heading (h1), text (paragraph).
+ */
+import '../../styles/projets/projets-hero.css';
+
+interface Props {
+  label?: string;
+  heading: string;
+  text: string;
+}
+const { label = 'Réalisations', heading, text } = Astro.props;
+---
+
+<section class="ph" aria-label={heading}>
+  <canvas class="ph-canvas" aria-hidden="true"></canvas>
+
+  <div class="ph-intro">
+    <span class="ph-label">{label}</span>
+    <h1 class="ph-title">{heading}</h1>
+    <p class="ph-text">{text}</p>
+  </div>
+
+  <nav class="ph-crumb" aria-label="Fil d'Ariane">
+    <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>{label}</span>
+  </nav>
+  <span class="ph-hint" aria-hidden="true"></span>
+</section>
+
+<!-- Runs right away (before anything is drawn): 3D or not, decided NOW (same as the catalogue heroes) -->
+<script is:inline>
+  (function () {
+    var s = document.currentScript.previousElementSibling;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var gl = false;
+    try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (gl && !reduce) s.classList.add('is-3d');
+  })();
+</script>
+
+<script>
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  import { buildIsland, buildDressing, buildKit } from '../../scripts/aod-models';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.ph')!;
+  const canvas = section.querySelector<HTMLCanvasElement>('.ph-canvas')!;
+
+  // the text comes in, with or without 3D
+  gsap.from('.ph-intro > *, .ph-crumb', { y: 26, opacity: 0, duration: 1.1, ease: 'power3.out', stagger: 0.1, delay: 0.15 });
+
+  if (section.classList.contains('is-3d')) build();
+
+  function build() {
+    /* ---------- 1. Renderer, scene, camera (same settings as the catalogue heroes) ---------- */
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.22;
+
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80);
+    camera.position.set(0, 2.1, 10);
+    const target = new THREE.Vector3(0, 1.55, 0);   // looking above the pieces = they sit low, under the text
+
+    /* ---------- 2. Lights: one soft light from above, a rim behind ---------- */
+    const key = new THREE.SpotLight(0xfff1dc, 260, 0, Math.PI / 5, 0.9, 1.6);
+    key.position.set(-1, 8, 5);
+    key.target.position.set(0, 0.5, 0);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.bias = -0.0004;
+    scene.add(key, key.target);
+    const rim = new THREE.DirectionalLight(0xffe2c2, 0.5);
+    rim.position.set(3, 3, -5);
+    scene.add(rim, new THREE.HemisphereLight(0xffffff, 0x1a1210, 0.12));
+
+    // an invisible floor that only catches the shadows
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.5 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    /* ---------- 3. The three pieces, in small ---------- */
+    // the canvas fades in once the marble images are loaded (the dressing and kit have no image)
+    // "dirty" = something changed and we must draw again (images loaded, resize, scroll)
+    const draw = { dirty: true };
+    const manager = new THREE.LoadingManager(() => { draw.dirty = true; section.classList.add('is-ready'); });
+    setTimeout(() => section.classList.add('is-ready'), 4000);   // safety: never stay invisible
+
+    // each piece sits in a "holder": the holder places it, the piece inside turns
+    const pieces = [
+      { model: buildIsland(renderer, manager), x: -2.75, z: 0.5, scale: 0.72, turn: 0.55 },
+      { model: buildDressing(), x: 0, z: -1.4, scale: 0.6, turn: -0.35 },
+      { model: buildKit(), x: 2.7, z: 0.6, scale: 1.7, turn: -0.5 },
+    ].map((p) => {
+      const holder = new THREE.Group();
+      holder.position.set(p.x, 0, p.z);
+      holder.scale.setScalar(p.scale);
+      holder.add(p.model);
+      scene.add(holder);
+      return { ...p, holder };
+    });
+
+    /* ---------- 4. Size: the canvas fills the hero ---------- */
+    const resize = () => {
+      const w = section.clientWidth, h = section.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.position.z = w / h < 1 ? 19 : 10;   // phones: further away, so the 3 pieces fit
+      camera.updateProjectionMatrix();
+      camera.lookAt(target);
+      draw.dirty = true;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    /* ---------- 5. Scroll: leaving the hero, the pieces turn more, move apart and fade ---------- */
+    const state = { out: 0 };
+    gsap.to(state, {
+      out: 1, ease: 'none',
+      scrollTrigger: { trigger: section, start: 'top top', end: 'bottom top', scrub: true },
+    });
+
+    /* ---------- 6. Drawing: only while the hero is on screen ---------- */
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(section);
+
+    // we only draw again when the scroll changed something (they don't move by themselves)
+    let last = -1;
+    gsap.ticker.add(() => {
+      if (!visible || (!draw.dirty && state.out === last)) return;
+      last = state.out;
+      draw.dirty = false;
+      pieces.forEach((p, i) => {
+        p.model.position.y = 0.05;
+        // scroll: each piece turns (the dressing the other way)
+        p.model.rotation.y = p.turn + state.out * (i === 1 ? 0.4 : -0.7);
+        // scroll: the side pieces move outwards
+        p.holder.position.x = p.x * (1 + state.out * 0.35);
+      });
+      canvas.style.opacity = String(1 - state.out * 0.9);
+      renderer.render(scene, camera);
+      section.classList.add('is-ready');
+    });
+  }
+</script>

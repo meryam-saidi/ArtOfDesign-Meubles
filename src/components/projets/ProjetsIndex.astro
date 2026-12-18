@@ -1,0 +1,139 @@
+---
+/**
+ * ProjetsIndex.astro — all the projects as a calm, editorial index (no grid, no scattered photos).
+ * One line per project: N° · name · what we have (renders / photos).
+ * Desktop (mouse): hovering a line shows its photo in a frame that FOLLOWS the cursor softly;
+ * while we stay on the line, the photo and its 3D render take turns ("du 3D au réel").
+ * The other lines fade back so the hovered one stands out.
+ * Touch screens (no hover): each line simply shows a small photo on its left.
+ *
+ * The photos are HAND-PICKED below (COVERS): the best real photo of each project.
+ * A project not in the list (a new one from the API) uses its main photo automatically.
+ */
+import '../../styles/projets/projets-index.css';
+
+interface Row {
+  id: string | number;
+  nom: string;
+  num: string;
+  photo?: string;
+  render?: string;
+  nbReal: number;
+  nb3d: number;
+}
+interface Props { rows: Row[] }
+const { rows } = Astro.props;
+
+// project name → its best real photo (+ which part stays in the frame)
+const COVERS: Record<string, { image: string; focus?: string }> = {
+  'Appartement Kram': { image: '/images/Projets/Appartement Kram/02 cuisine Reel4.jpeg' },
+  'Cuisine Boumhel': { image: '/images/Projets/Cuisine Boumhel/01 cuisine Reel2.jpg' },
+  'Cuisine Manel': { image: '/images/Projets/Cuisine Manel Ksar/01 cuisine Reel3.jpg' },
+  'Appartement Manouba': { image: '/images/Projets/Cuisine Mme Amira Manouba/01 cuisine Reel1.png' },
+  'Cuisine Khoubaib': { image: '/images/Projets/Cuisine Koubayb/01 Cuisine Reel1.jpg' },
+  'Cuisine Mourouj 6': { image: '/images/Projets/Cuisine mourouj 6/01 cuisine Reel4.png' },
+  'Cuisine Ilot Centrale': { image: '/images/Projets/Ilot Centrale/01 Ilot Reel3.jpg' },
+  'Maison Ranim': { image: '/images/Projets/Maison Ranim/01 cuisine Reel3.jpg' },
+  'Villa Wassila': { image: '/images/Projets/Villa Wassila/01 cuisine Reel3.png' },
+  'Agencement': { image: '/images/Projets/Agencement/02 Meuble Reel1.jpg' },
+  'Cuisine Hammamet': { image: '/images/Projets/Cuisine Hammamet/01 Cuisine Reel5.jpg', focus: '70% 55%' },
+  'Maison Mourouj': { image: '/images/Projets/Cuisine Mourouj 5 Mme Safe/01 cuisine Reel4.jpg' },
+  'Meubles TV': { image: '/images/Projets/Meubles TV/01 Meuble tv Reel.png' },
+};
+
+const items = rows.map((r) => {
+  const c = COVERS[r.nom];
+  return { ...r, cover: c?.image ?? r.photo ?? r.render, focus: c?.focus ?? '50% 50%' };
+});
+
+const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : one}`;
+---
+
+<section class="px" aria-label="Tous nos projets">
+  <h2 class="px-title">Tous nos projets <sup>{rows.length}</sup></h2>
+
+  <ul class="px-list">
+    {items.map((it, i) => (
+      <li>
+        <a class="px-row" href={`/v2/projet/${it.id}`} data-i={i}>
+          <!-- touch screens only: a small photo on the left -->
+          {it.cover && <img class="px-thumb" src={it.cover} alt="" loading="lazy" decoding="async" style={`object-position:${it.focus}`} />}
+          <span class="px-num">N° {it.num}</span>
+          <span class="px-name">{it.nom}</span>
+          <span class="px-count">
+            {it.nb3d > 0 && plural(it.nb3d, 'rendu 3D', 'rendus 3D')}
+            {it.nb3d > 0 && it.nbReal > 0 && ' · '}
+            {it.nbReal > 0 && plural(it.nbReal, 'photo', 'photos')}
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <!-- The floating preview (desktop). One "slide" per project, all stacked; CSS shows the active one.
+       Inside each slide: the real photo, and its 3D render under it. -->
+  <div class="px-preview" aria-hidden="true">
+    {items.map((it, i) => (
+      <div class="px-slide" data-i={i}>
+        {it.render && <img class="px-render" src={it.render} alt="" loading="lazy" decoding="async" />}
+        {it.cover && <img class="px-photo" src={it.cover} alt="" loading="lazy" decoding="async" style={`object-position:${it.focus}`} />}
+        <span class="px-tag px-tag--real">Réalisation</span>
+        {it.render && <span class="px-tag px-tag--3d">Rendu 3D</span>}
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('.px')!;
+  const preview = section.querySelector<HTMLElement>('.px-preview')!;
+  const slides = [...section.querySelectorAll<HTMLElement>('.px-slide')];
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // the lines rise one after the other when the list reaches the screen
+  if (!reduce) {
+    gsap.from('.px-title', { y: 26, opacity: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: section, start: 'top 80%' } });
+    gsap.from('.px-row', {
+      y: 30, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.06,
+      scrollTrigger: { trigger: '.px-list', start: 'top 85%' },
+    });
+  }
+
+  // Only with a real mouse: the preview that follows the cursor
+  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    // quickTo = a smooth "follow": each new mouse position is reached in 0.6s, never a jump
+    const toX = gsap.quickTo(preview, 'x', { duration: reduce ? 0 : 0.6, ease: 'power3.out' });
+    const toY = gsap.quickTo(preview, 'y', { duration: reduce ? 0 : 0.6, ease: 'power3.out' });
+    // it stays in the empty space on the right (58% of the screen), follows the cursor up and down,
+    // and only drifts a little sideways (8% of the mouse movement) so it never covers the names
+    window.addEventListener('mousemove', (e) => {
+      toX(window.innerWidth * 0.58 + (e.clientX - window.innerWidth / 2) * 0.08);
+      toY(e.clientY);
+    });
+
+    let swap: number | undefined;   // the timer that switches photo ↔ 3D render
+    section.querySelectorAll<HTMLElement>('.px-row').forEach((row) => {
+      row.addEventListener('mouseenter', () => {
+        const slide = slides[Number(row.dataset.i)];
+        slides.forEach((s) => s.classList.toggle('is-on', s === slide));
+        slide.classList.remove('is-3d');
+        section.classList.add('is-hovering');      // CSS: the other lines fade back
+        row.classList.add('is-active');
+        preview.classList.add('is-on');
+        // while we stay on the line: real photo → 3D render → real photo … every 1.6s
+        clearInterval(swap);
+        if (slide.querySelector('.px-render')) swap = window.setInterval(() => slide.classList.toggle('is-3d'), 1600);
+      });
+      row.addEventListener('mouseleave', () => {
+        row.classList.remove('is-active');
+        section.classList.remove('is-hovering');
+        preview.classList.remove('is-on');
+        clearInterval(swap);
+      });
+    });
+  }
+</script>

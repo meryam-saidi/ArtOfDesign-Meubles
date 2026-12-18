@@ -1,0 +1,121 @@
+/* ==========================================================================
+   projets-index.css — the projects as an index list with a floating preview
+   (ProjetsIndex.astro). Lines are only separated by a very faint rule.
+   ========================================================================== */
+.px {
+  position: relative;
+  padding: clamp(110px, 16vh, 170px) clamp(20px, 5vw, 80px) clamp(90px, 13vh, 150px);
+}
+.px-title {
+  margin: 0 0 clamp(40px, 6vh, 64px);
+  font: 300 clamp(18px, 1.6vw, 24px)/1.2 var(--hv-sans);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--hv-ivory);
+}
+.px-title sup { font-size: .5em; letter-spacing: .1em; color: var(--hv-gold); vertical-align: super; }
+
+/* ---------- The list ---------- */
+.px-list { list-style: none; margin: 0; padding: 0; }
+.px-list li { border-bottom: 1px solid rgba(239, 232, 218, .06); }
+.px-list li:last-child { border-bottom: 0; }
+
+.px-row {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;     /* N° | name | count */
+  align-items: baseline;
+  gap: 24px;
+  padding: clamp(22px, 3.2vh, 34px) 0;
+  color: var(--hv-ivory);
+  text-decoration: none;
+}
+/* (the dimming is on the line's CONTENT: GSAP animates the line's own opacity when it appears,
+   and a CSS transition on the same property would fight it) */
+.px-row > * { transition: opacity .5s var(--hv-ease); }
+.px-thumb { display: none; }                 /* touch screens only (see the end) */
+.px-num { font: 400 10px/1 var(--hv-sans); letter-spacing: .26em; color: var(--hv-gold); }
+.px-name {
+  font: 300 clamp(18px, 1.9vw, 28px)/1.2 var(--hv-sans);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  transition: transform .6s var(--hv-ease), color .5s var(--hv-ease);
+}
+.px-count { font: 300 12px/1.4 var(--hv-sans); color: var(--hv-grey); white-space: nowrap; }
+
+/* hover: the line slides a little and turns gold, the others step back */
+.px.is-hovering .px-row:not(.is-active) > * { opacity: .3; }
+.px-row.is-active .px-name { transform: translateX(14px); color: var(--hv-gold-hi); }
+.px-row:focus-visible .px-name { color: var(--hv-gold-hi); }
+
+/* ---------- The floating preview (follows the mouse) ----------
+   It's fixed on the screen; JS moves it (x / y): it stays on the right, in the empty
+   space between the names and the counts, and follows the cursor up and down. */
+.px-preview {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  width: clamp(240px, 22vw, 340px);
+  aspect-ratio: 4 / 5;
+  margin-top: calc(-1 * clamp(240px, 22vw, 340px) * 5 / 8);   /* centred vertically on the cursor */
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: left center;
+  scale: .92;
+  transition: opacity .45s var(--hv-ease), scale .6s var(--hv-ease);
+}
+.px-preview.is-on { opacity: 1; scale: 1; }
+
+.px-slide { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .4s var(--hv-ease); }
+.px-slide.is-on { opacity: 1; }
+.px-slide img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(.9) saturate(.9) sepia(.06);   /* a little calmer than the raw photo */
+  transition: opacity 1s var(--hv-ease);
+}
+.px-photo { z-index: 1; }
+.px-slide.is-3d .px-photo { opacity: 0; }            /* the photo fades → the 3D render appears */
+
+/* the small label in the corner says what we're looking at */
+.px-tag {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2;
+  font: 400 9px/1 var(--hv-sans);
+  letter-spacing: .26em;
+  text-transform: uppercase;
+  color: var(--hv-ivory);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+  transition: opacity .6s var(--hv-ease);
+}
+.px-tag--3d { opacity: 0; }
+.px-slide.is-3d .px-tag--real { opacity: 0; }
+.px-slide.is-3d .px-tag--3d { opacity: 1; }
+
+/* ---------- Touch screens: no preview, a small photo on each line ---------- */
+@media (hover: none), (pointer: coarse) {
+  .px-preview { display: none; }
+  .px-row {
+    grid-template-columns: 72px 1fr;
+    grid-template-areas: "thumb num" "thumb name" "thumb count";
+    align-items: center;
+    gap: 4px 16px;
+    padding: 18px 0;
+  }
+  .px-thumb {
+    display: block;
+    grid-area: thumb;
+    width: 72px;
+    height: 72px;
+    object-fit: cover;
+    filter: brightness(.85) saturate(.85);
+  }
+  .px-num { grid-area: num; }
+  .px-name { grid-area: name; font-size: 16px; }
+  .px-count { grid-area: count; }
+}
