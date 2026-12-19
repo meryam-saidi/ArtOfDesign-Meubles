@@ -107,7 +107,7 @@ const shapes = [
           <ul class="sg-list">
             {s.avantages.map((a) => <li>{a}</li>)}
           </ul>
-          <a class="hv-link" href={`/v2/cuisines#${s.id}`} tabindex={k === 0 ? 0 : -1}>Voir nos modèles {s.bouton}</a>
+          <a class="hv-link" href={`/cuisines#${s.id}`} tabindex={k === 0 ? 0 : -1}>Voir nos modèles {s.bouton}</a>
         </article>
       ))}
     </div>
@@ -136,7 +136,7 @@ const shapes = [
         <ul class="sg-list">
           {s.avantages.map((a) => <li>{a}</li>)}
         </ul>
-        <a class="hv-link" href={`/v2/cuisines#${s.id}`}>Voir nos modèles {s.bouton}</a>
+        <a class="hv-link" href={`/cuisines#${s.id}`}>Voir nos modèles {s.bouton}</a>
       </article>
     ))}
   </div>

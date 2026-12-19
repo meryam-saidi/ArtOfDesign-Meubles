@@ -94,8 +94,8 @@ const { title } = Astro.props;
         (window as any).__lenis = lenis;
       }
 
-      // Smooth jump for in-page links: "#contact", and also "/v2#contact" when
-      // we're already on /v2 (same page → no reload, no curtain, just a glide)
+      // Smooth jump for in-page links: "#contact", and also "/#contact" when
+      // we're already on / (same page → no reload, no curtain, just a glide)
       document.querySelectorAll<HTMLAnchorElement>('a[href*="#"]').forEach((a) => {
         a.addEventListener('click', (e) => {
           const url = new URL(a.href, location.href);

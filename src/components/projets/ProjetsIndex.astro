@@ -36,7 +36,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
   <ul class="px-list">
     {items.map((it, i) => (
       <li>
-        <a class="px-row" href={`/v2/projet/${it.id}`} data-i={i}>
+        <a class="px-row" href={`/projet/${it.id}`} data-i={i}>
           <!-- touch screens only: a small photo on the left -->
           {it.cover && <img class="px-thumb" src={it.cover} alt="" loading="lazy" decoding="async" />}
           <span class="px-num">N° {it.num}</span>

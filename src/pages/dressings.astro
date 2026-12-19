@@ -1,15 +1,15 @@
 ---
 /**
- * /v2/dressings — redesigned dressings catalogue.
+ * /dressings — redesigned dressings catalogue.
  * Same data as the old page (src/pages/dressing.astro, untouched): getDressings(),
  * Forme I split by opening (Fr = française, C = coulissante) + Forme L.
  */
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import Catalogue, { type CatalogItem } from '../../components/catalogue/Catalogue.astro';
-import DressingHero from '../../components/catalogue/DressingHero.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Catalogue, { type CatalogItem } from '../components/catalogue/Catalogue.astro';
+import DressingHero from '../components/catalogue/DressingHero.astro';
 // API first; if it's down or empty → static data from src/data (see catalogFallback.ts)
-import { getDressingsWithFallback } from '../../services/catalogFallback';
-import type { DressingDto } from '../../types/dressing';
+import { getDressingsWithFallback } from '../services/catalogFallback';
+import type { DressingDto } from '../types/dressing';
 
 const filters = [
   { id: 'francaise', label: 'Portes à la française' },
@@ -31,7 +31,7 @@ const items: CatalogItem[] = [...dressingData]
   .sort(() => 0.5 - Math.random())
   .map((d) => ({
     id: d.id,
-    href: `/v2/dressing/${d.id}`,
+    href: `/dressing/${d.id}`,
     nom: d.nom,
     prix: d.prixInitial,
     promo: d.reduction,

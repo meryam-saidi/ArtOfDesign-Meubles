@@ -11,12 +11,12 @@ import Logo from './Logo.astro';
 import '../../styles/layout/header.css';
 
 const links = [
-  { small: 'Accueil', label: 'Art of Design', href: '/v2' },
-  { small: 'Univers', label: 'Cuisines', href: '/v2/cuisines' },
-  { small: '', label: 'Dressings', href: '/v2/dressings' },
-  { small: '', label: 'Kits', href: '/v2/meubles' },
-  { small: 'Projets', label: 'Réalisations', href: '/v2/projets' },
-  { small: 'Parlons-en', label: 'Contact', href: '/v2/contact' },
+  { small: 'Accueil', label: 'Art of Design', href: '/' },
+  { small: 'Univers', label: 'Cuisines', href: '/cuisines' },
+  { small: '', label: 'Dressings', href: '/dressings' },
+  { small: '', label: 'Kits', href: '/meubles' },
+  { small: 'Projets', label: 'Réalisations', href: '/projets' },
+  { small: 'Parlons-en', label: 'Contact', href: '/contact' },
 ];
 ---
 
@@ -33,7 +33,7 @@ const links = [
      mix-blend-mode, which stops a blur placed inside the header from seeing the page. -->
 <div class="hh-bar" aria-hidden="true"></div>
 
-<a id="hhLogo" class="hh-logo" href="/v2" aria-label="Art of Design — accueil">
+<a id="hhLogo" class="hh-logo" href="/" aria-label="Art of Design — accueil">
   <Logo idPrefix="aodMono" />
 </a>
 

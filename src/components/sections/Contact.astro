@@ -18,10 +18,10 @@ import ShowroomMap from './ShowroomMap.astro';
 
 interface Props {
   // true = the landing's calm version: no panel, form on the background, calmer map
-  // (see contact-calm.css). The /v2/contact page doesn't pass it and keeps its look.
+  // (see contact-calm.css). The /contact page doesn't pass it and keeps its look.
   calm?: boolean;
   // true = keep the oxblood form panel, but use the landing's calm map (see contact-calm-map.css).
-  // Used by the /v2/contact page.
+  // Used by the /contact page.
   calmMap?: boolean;
 }
 const { calm = false, calmMap = false } = Astro.props;
@@ -223,7 +223,7 @@ const socials = [
   });
 
   /* ---------- Coming from a model's page: the form is already filled ----------
-     The "Demandez un devis gratuit" buttons (details, projects, guide) open /v2/contact with
+     The "Demandez un devis gratuit" buttons (details, projects, guide) open /contact with
      ?modele=…&categorie=… in the address. We tick the matching chip and start
      the message with the model's name (the visitor can still change everything). */
   const params = new URLSearchParams(window.location.search);

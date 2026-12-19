@@ -2,7 +2,7 @@
    contact-calm.css — the landing's contact: no panel, no frame.
    The form sits directly on the oxblood gradient, the map is calmer
    (only the gold avenues + the shore) and melts into the background.
-   Only applies with <Contact calm /> (class .hc--calm): the /v2/contact page
+   Only applies with <Contact calm /> (class .hc--calm): the /contact page
    keeps its own look (contact.css is untouched).
    ========================================================================== */
 

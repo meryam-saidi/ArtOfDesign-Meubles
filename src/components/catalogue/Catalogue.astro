@@ -1,7 +1,7 @@
 ---
 /**
  * Catalogue.astro — the shared page of our 3 catalogues (cuisines, dressings, kits).
- * Each page (src/pages/v2/…) fetches its data exactly like before, prepares the
+ * Each page (src/pages/…) fetches its data exactly like before, prepares the
  * list of models + filters, and gives them to this component.
  *
  * Design "split showcase" (like a showroom visit):
@@ -86,7 +86,7 @@ const first = rows[0];
   <!-- 1. Head -->
   <section class="ct-top">
     <nav class="ct-crumb" aria-label="Fil d'Ariane">
-      <a href="/v2">Accueil</a><span aria-hidden="true">/</span><span>{crumb}</span>
+      <a href="/">Accueil</a><span aria-hidden="true">/</span><span>{crumb}</span>
     </nav>
     {!hideHead && (
       <header class="hv-head ct-head">
@@ -168,7 +168,7 @@ const first = rows[0];
     <!-- the API gave nothing and no static data: a calm message instead of an empty page -->
     <section class="ct-empty">
       <p>Notre collection est en cours de mise à jour.</p>
-      <a class="hv-link" href="/v2/contact">Contactez-nous pour découvrir nos modèles</a>
+      <a class="hv-link" href="/contact">Contactez-nous pour découvrir nos modèles</a>
     </section>
   )}
 
@@ -185,7 +185,7 @@ const first = rows[0];
       <h2 class="hv-title">Un projet en tête ?</h2>
       <div class="hv-head-text">
         <p>Parlez-nous de votre espace et de vos envies : nous vous rappelons pour imaginer ensemble la meilleure solution.</p>
-        <a class="hv-btn" href="/v2/contact">Demandez un devis gratuit</a>
+        <a class="hv-btn" href="/contact">Demandez un devis gratuit</a>
       </div>
     </header>
   </section>
@@ -328,7 +328,7 @@ const first = rows[0];
     };
 
     /* ---------- Coming with a filter in the address ----------
-       e.g. /v2/cuisines#forme-l (from the guide's "Voir nos modèles…" buttons):
+       e.g. /cuisines#forme-l (from the guide's "Voir nos modèles…" buttons):
        we open the page with that filter already active, without animation. */
     const fromHash = decodeURIComponent(window.location.hash.slice(1));
     const startChip = chips.find((c) => c.dataset.filter === fromHash && fromHash !== 'all');

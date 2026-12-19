@@ -1,127 +1,96 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import ProjectCard, { type CatalogueItem } from '../components/ProjectCard.astro';
-import ImageGallery from '../components/ImageGallery.astro';
-import '../styles/cuisines.css'; 
-import '../styles/projets.css'; 
-
-import { getProjets, getImagesReelles, getImagePrincipale } from '../services/projetService';
+/**
+ * /projets — redesigned "Réalisations" page. Theme: "Du 3D au réel".
+ *   1. hero: the island, the dressing and the kit in 3D (ProjetsHero)
+ *   2. the project with the most photos, in a 3D ↔ réel slider
+ *   3. all the projects as an index list; hovering shows the photo ↔ 3D render (ProjetsIndex)
+ *   4. call to action
+ * Data: API first (getProjets), else src/data/projets.json (see catalogFallback.ts).
+ * The old page (src/pages/projets.astro) is untouched.
+ */
+import SiteLayout from '../layouts/SiteLayout.astro';
+import Compare from '../components/projets/Compare.astro';
+import ProjetsHero from '../components/projets/ProjetsHero.astro';
+import ProjetsIndex from '../components/projets/ProjetsIndex.astro';
+import { getProjetsWithFallback } from '../services/catalogFallback';
 import type { Projet } from '../types/projet';
+import '../styles/catalogue/catalogue.css';   // head, band and CTA styles
+import '../styles/projets/projets.css';
 
-let projetsData: Projet[] = [];
-try {
-  projetsData = await getProjets();
-} catch (e) {
-  console.error('Impossible de charger les projets :', e);
-}
+const projets: Projet[] = await getProjetsWithFallback();
 
-const tousLesProjetsMixes = [...projetsData].sort(() => 0.5 - Math.random());
+// for each project: its main real photo, its first 3D render, and how many of each
+const rows = projets.map((p, k) => {
+  const sorted = [...(p.images ?? [])].sort((a, b) => a.ordreAffichage - b.ordreAffichage);
+  const reals = sorted.filter((i) => !i.est3D);
+  const renders = sorted.filter((i) => i.est3D);
+  const main = sorted.find((i) => i.estPrincipale && !i.est3D) ?? reals[0] ?? sorted[0];
+  return {
+    id: p.id,
+    nom: p.nom,
+    num: String(k + 1).padStart(2, '0'),
+    photo: main?.url,
+    render: renders[0]?.url,
+    nbReal: reals.length,
+    nb3d: renders.length,
+  };
+});
 
-// Images réelles uniquement (est3D = false), dans l'ordre d'affichage
-const galleryImages = tousLesProjetsMixes.flatMap((projet) =>
-  getImagesReelles(projet)
-    .sort((a, b) => a.ordreAffichage - b.ordreAffichage)
-    .map((img) => ({
-      src: img.url,
-      alt: img.title || `${projet.nom} - Photo du projet`,
-      title: projet.nom,
-      category: projet.categorie || 'Projet Réel'
-    }))
-);
+// the featured project: the one with the most photos that has both a render and a real photo
+const featured = [...rows].filter((r) => r.render && r.photo).sort((a, b) => (b.nbReal + b.nb3d) - (a.nbReal + a.nb3d))[0];
+
+const devisHref = `/contact?${new URLSearchParams({ categorie: 'Autre' })}`;
 ---
 
-<!-- Import du CSS Swiper au niveau global -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"  />
+<SiteLayout title="Nos réalisations | Art Of Design">
+  <!-- 1. Hero: the island, the dressing and the kit floating together in 3D -->
+  <ProjetsHero
+    label="Réalisations"
+    heading="Du 3D au réel"
+    text="Chaque projet est une histoire. Découvrez comment nous transformons une idée en espace de vie exceptionnel, de la première esquisse à la pose finale."
+  />
+  <div class="ct">
+    {rows.length === 0 && (
+      <section class="ct-empty">
+        <p>Nos réalisations arrivent très bientôt.</p>
+        <a class="hv-link" href="/contact">Contactez-nous</a>
+      </section>
+    )}
 
-<Layout title="Nos Projets Réalisés | Art Of Design" pageBg="dark">
-  <main class="luxury-catalog">
-    
-    <section class="luxury-hero">
-      <div class="luxury-hero-bg">
-        <img src="/images/autres/project_categorie.jpg" alt="Art Of Design Haute Cuisine" class="luxury-hero-img" />
-        <div class="luxury-hero-overlay"></div>
-      </div>
-      
-      <div class="luxury-hero-content">
-        <h1 class="luxury-main-title">du 3d au réel</h1>
-        <p class="luxury-text">Chaque projet est une histoire. Découvrez comment nous transformons une idée en espace de vie exceptionnel — <br/>de la première esquisse à la pose finale.</p>
-        <p class="luxury-subtitle">Réalisations</p>
-      </div>
-    </section>
-
-    <div class="catalog-filter-bar">
-      <nav class="luxury-breadcrumb">
-        <a href="/">Accueil</a>
-        <span class="separator">/</span>
-        <span class="current">Projets</span>
-      </nav>
-    </div>
-
-    <div class="luxury-content-wrapper">
-      <!--<Process /> -->
-
-      <div class="portfolio-container">
-        
-        <div class="section-header reveal visible" style="margin-bottom:3rem; padding: 0 4rem;">
-          <div class="section-header-eyebrow">Portfolio</div>
-          <h2 class="section-header-title">Nos réalisations d'exception</h2>
-          <p class="section-desc">À gauche : le rendu 3D validé par le client. À droite : la réalisation finale dans son intérieur.</p>
+    <!-- 2. Featured project, 3D ↔ réel -->
+    {featured && (
+      <section class="pj-featured">
+        <div class="pj-featured-head">
+          <span class="pj-eyebrow">Projet à la une</span>
+          <a class="pj-featured-name" href={`/projet/${featured.id}`}>{featured.nom}</a>
+          <span class="pj-hint">Faites glisser pour passer du rendu 3D à la réalisation</span>
         </div>
+        <Compare render={featured.render!} real={featured.photo!} alt={featured.nom} />
+      </section>
+    )}
 
-        <section id="all-gallery" class="projects-list data-catalog-section" style="display: block; opacity: 1;">
-          <div class="projects-vertical-list">
-            {projetsData.map((projet) => (
-              <div class="project-row">
-                <ProjectCard 
-                  id={projet.id}
-                  nom={projet.nom}
-                  description={projet.description}
-                  categorie={projet.categorie}
-                    catalogue_images={projet.images.map((img) =>
-                    img.est3D
-                      ? { titre: img.title, image3d: img.url }
-                      : { titre: img.title, image: img.url }
-                  )}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
-    </div>
+    <!-- 3. All projects: the index list with a floating preview -->
+    {rows.length > 0 && <ProjetsIndex rows={rows} />}
 
-    <div>
-      <ImageGallery images={galleryImages} />
-    </div>
+    <!-- 4. Call to action -->
+    <section class="ct-band">
+      <header class="hv-head">
+        <h2 class="hv-title">Votre projet sera le prochain</h2>
+        <div class="hv-head-text">
+          <p>Racontez-nous votre espace : nous le dessinons en 3D avec vous, puis nous le réalisons.</p>
+          <a class="hv-btn" href={devisHref}>Demandez un devis gratuit</a>
+        </div>
+      </header>
+    </section>
+  </div>
+</SiteLayout>
 
-    <div class="anatomies">
-      <div class="anatomie-text">
-        <h1 class="titre-anatomie">Vous ne savez pas quelle forme choisir ?</h1>
-        <p class="text-titre-anatomie">Consultez notre guide interactif des formes de cuisines.</p>
-      </div>
-      <a href={`/cuisines-infos`} class="btn-text-flip"> 
-        <span class="text-default">Lire Le Guide <span class="arrow">→</span></span>
-        <span class="text-hover">Lire Le Guide <span class="arrow">→</span></span>                
-      </a>    
-    </div>
+<script>
+  import gsap from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+  gsap.registerPlugin(ScrollTrigger);
 
-  </main>
-</Layout>
-
-<style is:global>
-  #process-premium {
-    padding: 0rem 4rem;
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap.from('.pj-featured', { y: 40, opacity: 0, duration: 1.2, ease: 'power3.out', scrollTrigger: { trigger: '.pj-featured', start: 'top 85%' } });
   }
-
-  .portfolio-container {
-    padding-top: 6rem;
-    background-color: #0b0b0b;
-  }
-
-  .process-header {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    padding-bottom: 2rem;
-  }
-</style>
+</script>

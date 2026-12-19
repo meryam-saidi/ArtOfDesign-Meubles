@@ -1,7 +1,7 @@
 ---
 /**
  * Details.astro — the shared details page of one model (cuisine, dressing or kit).
- * Each page (src/pages/v2/cuisine/[id].astro …) loads the model, prepares the
+ * Each page (src/pages/cuisine/[id].astro …) loads the model, prepares the
  * info below and gives it to this component.
  *
  * Order on the page:
@@ -21,7 +21,7 @@ export interface DetailDimGroup { title: string; values: { label: string; value:
 export interface DetailRelated { href: string; photo?: string; tag: string; nom: string; prix: number; promo?: number }
 
 interface Props {
-  crumb: { label: string; href: string };   // "Cuisines" → /v2/cuisines
+  crumb: { label: string; href: string };   // "Cuisines" → /cuisines
   tag: string;                              // the shape ("Forme L")
   nom: string;
   prix: number;
@@ -48,14 +48,14 @@ const price = prices(prix, promo);
 const photos = images.length ? images : ['/images/autres/logo.png'];
 
 // the devis button opens the contact page, already filled with this model
-const devisHref = `/v2/contact?${new URLSearchParams({ modele: nom, categorie: devisCategorie })}`;
+const devisHref = `/contact?${new URLSearchParams({ modele: nom, categorie: devisCategorie })}`;
 
 ---
 
 <div class="pd">
   <!-- 1. Breadcrumb -->
   <nav class="pd-crumb" aria-label="Fil d'Ariane">
-    <a href="/v2">Accueil</a><span aria-hidden="true">/</span>
+    <a href="/">Accueil</a><span aria-hidden="true">/</span>
     <a href={crumb.href}>{crumb.label}</a><span aria-hidden="true">/</span>
     <span>{short}</span>
   </nav>

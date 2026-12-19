@@ -19,5 +19,12 @@ export default defineConfig({
     devToolbar: {
     enabled: false,
   },
-  output: 'server' // <-- C'est ça qui active le mode dynamique (SSR)
+  output: 'server', // <-- C'est ça qui active le mode dynamique (SSR)
+
+  // Old addresses → new ones (301 = "moved for good": browsers and Google update their links).
+  // Two pages of the old site changed name. (The old /v2/... addresses are handled in src/middleware.ts)
+  redirects: {
+    '/dressing': { status: 301, destination: '/dressings' },
+    '/search': { status: 301, destination: '/' },
+  },
 });
