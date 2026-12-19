@@ -245,7 +245,7 @@ const first = rows[0];
         if (wanted !== url) return;          // another model was chosen meanwhile
         back.classList.add('is-on');
         layers[front].classList.remove('is-on');
-        front = 1 - front;
+        front = 1 - front; 
       };
       if (back.getAttribute('src') === url && back.complete) show();
       else { back.onload = show; back.src = url; }
