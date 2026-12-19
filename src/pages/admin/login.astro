@@ -1,0 +1,76 @@
+---
+// src/pages/admin/login.astro — the admin login page.
+// It's NOT inside AdminLayout (that layout sends anyone not logged in here: we'd loop).
+// The security itself is in the API: this page only sends email + password and keeps the cookie.
+import '../../styles/admin.css';
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Connexion | Administration Art Of Design</title>
+  </head>
+  <body class="admin-body admin-login-body">
+    <main class="admin-login">
+      <img src="/images/autres/logo_ADM.png" alt="Art Of Design" class="admin-login-logo" />
+      <p class="admin-eyebrow">Back-Office</p>
+      <h1 class="admin-page-title">Connexion</h1>
+
+      <form id="loginForm" class="admin-login-form" novalidate>
+        <div class="admin-field">
+          <label for="email" class="admin-label">Email</label>
+          <input id="email" name="email" type="email" class="admin-input" autocomplete="username" required />
+        </div>
+        <div class="admin-field">
+          <label for="password" class="admin-label">Mot de passe</label>
+          <input id="password" name="password" type="password" class="admin-input" autocomplete="current-password" required />
+        </div>
+
+        <!-- the message (error / waiting) is read out by screen readers (aria-live) -->
+        <p id="loginMsg" class="admin-login-msg" role="status" aria-live="polite"></p>
+
+        <button id="loginBtn" type="submit" class="admin-btn-primary">Se connecter</button>
+      </form>
+
+      <a href="/" class="admin-login-back">← Retour au site</a>
+    </main>
+
+    <script>
+      import { login, me, safeNext } from '../../services/authService';
+
+      const form = document.getElementById('loginForm') as HTMLFormElement;
+      const msg = document.getElementById('loginMsg') as HTMLParagraphElement;
+      const btn = document.getElementById('loginBtn') as HTMLButtonElement;
+      const next = safeNext(new URLSearchParams(location.search).get('next'));
+
+      const say = (text: string, isError = true) => {
+        msg.textContent = text;
+        msg.classList.toggle('is-error', isError);
+      };
+
+      // already logged in (valid cookie)? → no need for this page
+      me().then((r) => { if (r.status === 'ok') location.replace(next); });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = (form.email as HTMLInputElement).value.trim();
+        const password = (form.password as HTMLInputElement).value;
+        if (!email || !password) return say('Renseignez votre email et votre mot de passe.');
+
+        btn.disabled = true;               // no double click while we wait
+        say('Connexion…', false);
+        const r = await login(email, password);
+        btn.disabled = false;
+
+        if (r.status === 'ok') return location.replace(next);
+        if (r.status === 'invalid') return say('Email ou mot de passe incorrect.');
+        if (r.status === 'too-many') return say('Trop de tentatives. Réessayez dans une minute.');
+        if (r.status === 'offline') return say("L'API ne répond pas. Vérifiez qu'elle est lancée, puis réessayez.");
+        say(`Erreur inattendue (HTTP ${r.code}). Réessayez.`);
+      });
+    </script>
+  </body>
+</html>

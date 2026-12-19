@@ -104,6 +104,7 @@ export async function createMeuble(payload: CreateMeublePayload): Promise<Meuble
 
   const response = await fetch(MEUBLES_ENDPOINT, {
     method: 'POST',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -157,6 +158,7 @@ export async function updateMeuble(
 
   const response = await fetch(`${MEUBLES_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'PUT',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -183,6 +185,7 @@ export async function deleteMeubleImage(id: string, imageId: number): Promise<vo
     `${MEUBLES_ENDPOINT}/${encodeURIComponent(id)}/images/${encodeURIComponent(String(imageId))}`,
     {
       method: 'DELETE',
+      credentials: 'include', // sends the admin cookie (see authService.ts)
     }
   );
 
@@ -205,6 +208,7 @@ export async function deleteMeuble(id: string): Promise<void> {
 
   const response = await fetch(`${MEUBLES_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
   });
 
   if (!response.ok) {

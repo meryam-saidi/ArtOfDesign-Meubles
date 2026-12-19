@@ -105,6 +105,7 @@ export async function createDressing(payload: CreateDressingPayload): Promise<Dr
 
   const response = await fetch(DRESSINGS_ENDPOINT, {
     method: 'POST',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -159,6 +160,7 @@ export async function updateDressing(
 
   const response = await fetch(`${DRESSINGS_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'PUT',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -185,6 +187,7 @@ export async function deleteDressingImage(id: string, imageId: number): Promise<
     `${DRESSINGS_ENDPOINT}/${encodeURIComponent(id)}/images/${encodeURIComponent(String(imageId))}`,
     {
       method: 'DELETE',
+      credentials: 'include', // sends the admin cookie (see authService.ts)
     }
   );
 
@@ -207,6 +210,7 @@ export async function deleteDressing(id: string): Promise<void> {
 
   const response = await fetch(`${DRESSINGS_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
   });
 
   if (!response.ok) {

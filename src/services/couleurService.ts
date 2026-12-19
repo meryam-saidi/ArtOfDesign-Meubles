@@ -83,6 +83,7 @@ export async function createCouleur(payload: CreateCouleurPayload): Promise<Coul
 
   const response = await fetch(COULEURS_ENDPOINT, {
     method: 'POST',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -116,6 +117,7 @@ export async function updateCouleur(
 
   const response = await fetch(`${COULEURS_ENDPOINT}/${encodeURIComponent(String(id))}`, {
     method: 'PUT',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -140,6 +142,7 @@ export async function deleteCouleur(id: number): Promise<void> {
 
   const response = await fetch(`${COULEURS_ENDPOINT}/${encodeURIComponent(String(id))}`, {
     method: 'DELETE',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
   });
 
   if (!response.ok) {

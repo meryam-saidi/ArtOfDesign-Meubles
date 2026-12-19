@@ -36,7 +36,7 @@ export async function getProjetById(id: string): Promise<Projet | null> {
 
 export async function createProjet(data: ProjetFormData): Promise<Projet> {
   return handleResponse(
-    await fetch(API_URL, { method: "POST", body: toFormData(data) })
+    await fetch(API_URL, { method: "POST", credentials: 'include', body: toFormData(data) })
   );
 }
 
@@ -44,6 +44,7 @@ export async function updateProjet(id: string, data: ProjetFormData): Promise<Pr
   return handleResponse(
     await fetch(`${API_URL}/${encodeURIComponent(id)}`, {
       method: "PUT",
+      credentials: 'include', // sends the admin cookie (see authService.ts)
       body: toFormData(data),
     })
   );
@@ -51,7 +52,7 @@ export async function updateProjet(id: string, data: ProjetFormData): Promise<Pr
 
 export async function deleteProjet(id: string): Promise<void> {
   return handleResponse(
-    await fetch(`${API_URL}/${encodeURIComponent(id)}`, { method: "DELETE" })
+    await fetch(`${API_URL}/${encodeURIComponent(id)}`, { method: "DELETE", credentials: 'include' })
   );
 }
 
@@ -59,6 +60,7 @@ export async function deleteImageProjet(projetId: string, imageId: number): Prom
   return handleResponse(
     await fetch(`${API_URL}/${encodeURIComponent(projetId)}/images/${imageId}`, {
       method: "DELETE",
+      credentials: 'include', // sends the admin cookie (see authService.ts)
     })
   );
 }

@@ -453,3 +453,37 @@ a {
   line-height: 1.5;
 }
 .admin-demo-notice strong { color: var(--admin-gold); }
+
+/* ---------- Login guard: hidden until the API says we're logged in (AdminLayout.astro) ---------- */
+.aod-auth-pending .admin-shell { visibility: hidden; }
+
+/* who is logged in, in the sidebar footer */
+.admin-who {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--admin-text-muted);
+  overflow-wrap: anywhere;
+}
+.admin-who:empty { display: none; }
+#adminLogout { width: 100%; margin-top: 0.5rem; }
+
+/* ---------- Login page (pages/admin/login.astro) ---------- */
+.admin-login-body { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
+.admin-login {
+  width: min(380px, 100%);
+  display: grid;
+  gap: 0.4rem;
+  text-align: center;
+}
+.admin-login-logo { width: 72px; margin: 0 auto 0.8rem; }
+.admin-login-form { display: grid; gap: 1rem; margin-top: 1.6rem; text-align: left; }
+.admin-login-form .admin-btn-primary { width: 100%; justify-content: center; }
+.admin-login-msg { min-height: 1.2em; margin: 0; font-size: 0.85rem; color: var(--admin-text-muted); }
+.admin-login-msg.is-error { color: var(--admin-danger); }
+.admin-login-back {
+  margin-top: 1.4rem;
+  font-size: 0.8rem;
+  color: var(--admin-text-muted);
+  text-decoration: none;
+}
+.admin-login-back:hover { color: var(--admin-gold); }

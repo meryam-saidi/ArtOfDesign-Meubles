@@ -107,6 +107,7 @@ export async function createCuisine(payload: CreateCuisinePayload): Promise<Cuis
   // Ne pas définir manuellement Content-Type : le navigateur ajoute le boundary multipart automatiquement
   const response = await fetch(CUISINES_ENDPOINT, {
     method: 'POST',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -162,6 +163,7 @@ export async function updateCuisine(
 
   const response = await fetch(`${CUISINES_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'PUT',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
     body: formData,
   });
 
@@ -188,6 +190,7 @@ export async function deleteCuisineImage(id: string, imageId: number): Promise<v
     `${CUISINES_ENDPOINT}/${encodeURIComponent(id)}/images/${encodeURIComponent(String(imageId))}`,
     {
       method: 'DELETE',
+      credentials: 'include', // sends the admin cookie (see authService.ts)
     }
   );
 
@@ -210,6 +213,7 @@ export async function deleteCuisine(id: string): Promise<void> {
 
   const response = await fetch(`${CUISINES_ENDPOINT}/${encodeURIComponent(id)}`, {
     method: 'DELETE',
+    credentials: 'include', // sends the admin cookie (see authService.ts)
   });
 
   if (!response.ok) {
