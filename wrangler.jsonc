@@ -1,0 +1,13 @@
+// wrangler.jsonc — the Cloudflare settings of the site (Cloudflare reads this file when it deploys).
+{
+  // the name of the project on Cloudflare (the preview address will be artofdesign.<account>.workers.dev)
+  "name": "artofdesign",
+  // the entry point given by the Astro adapter (it renders our pages for each visit)
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  // the version of Cloudflare's runtime we tested with (we change it only on purpose)
+  "compatibility_date": "2026-12-01",
+  // lets some Node.js tools work inside Cloudflare
+  "compatibility_flags": ["nodejs_compat"]
+  // (PUBLIC_API_URL is NOT here: we set it in the Cloudflare dashboard,
+  //  as a BUILD variable, because Astro writes it into the code while building)
+}

@@ -25,3 +25,7 @@ pnpm-debug.log*
 
 # Visual Studio settings (personal, not for git)
 .vs/
+
+# Cloudflare local files (cache of the local runtime, local secrets)
+.wrangler/
+.dev.vars

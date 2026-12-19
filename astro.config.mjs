@@ -2,10 +2,17 @@
 import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
+// the adapter = what turns our Astro server into a Cloudflare Worker (where the site is hosted)
+import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
-  server: { host: true },
+  // (removed: server: { host: true } — it opened the dev server to the whole network.
+  //  To test on a phone, we run: npm run dev -- --host)
+  adapter: cloudflare({
+    // we don't use Astro's <Image> component: no need for Cloudflare's image service
+    imageService: 'passthrough',
+  }),
   vite: {
     plugins: [tailwindcss()]
   },
