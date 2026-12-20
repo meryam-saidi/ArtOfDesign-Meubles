@@ -36,6 +36,7 @@ const navItems = [
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/faviconAd.svg" />
     <title>{title}</title>
     <!-- Runs before the page is drawn: the admin stays hidden until the API confirms
          we're logged in (see the script at the end). Without that, the page would flash. -->
@@ -112,17 +113,15 @@ const navItems = [
       const here = location.pathname + location.search;
 
       me().then((r) => {
-        if (r.status === 'unauthorized') {
-          // not logged in → login page, then back here
+        if (r.status !== 'ok') {
+          // not logged in, OR the API doesn't answer (we can't check the login):
+          // either way, no admin page → login page (it says if the API is down), then back here
           location.replace(`/admin/login?next=${encodeURIComponent(here)}`);
           return;
         }
-        if (r.status === 'ok') {
-          const who = document.getElementById('adminWho');
-          if (who) who.textContent = r.admin.userName || r.admin.email;
-        }
-        // ok, or API down (the red banner already explains it): we show the page
-        root.classList.remove('aod-auth-pending');
+        const who = document.getElementById('adminWho');
+        if (who) who.textContent = r.admin.userName || r.admin.email;
+        root.classList.remove('aod-auth-pending');   // login confirmed → we show the page
       });
 
       document.getElementById('adminLogout')?.addEventListener('click', async () => {

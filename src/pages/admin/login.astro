@@ -51,8 +51,12 @@ import '../../styles/admin.css';
         msg.classList.toggle('is-error', isError);
       };
 
-      // already logged in (valid cookie)? → no need for this page
-      me().then((r) => { if (r.status === 'ok') location.replace(next); });
+      // already logged in (valid cookie)? → no need for this page.
+      // API down? → we say it right away (that's often why we landed here)
+      me().then((r) => {
+        if (r.status === 'ok') location.replace(next);
+        else if (r.status === 'offline') say("L'API ne répond pas. Vérifiez qu'elle est lancée, puis réessayez.");
+      });
 
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
